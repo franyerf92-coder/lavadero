@@ -1,5 +1,4 @@
 dist/ 
 build/ 
-__pycache__/ 
-db.sqlite3 
 *.exe 
+db.sqlite3 

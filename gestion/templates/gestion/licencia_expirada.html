@@ -1,0 +1,221 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Licencia Expirada - Aquatus Prime</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #0d1b2e;
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            padding: 32px 16px;
+        }
+
+        /* ── Brand ── */
+        .lic-brand {
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 32px;
+        }
+        .lic-logo {
+            width: 48px; height: 48px; background: #1a5fa8;
+            border-radius: 12px; display: flex;
+            align-items: center; justify-content: center; overflow: hidden;
+        }
+        .lic-logo img { width: 38px; height: 38px; object-fit: contain; }
+        .lic-brand-name { font-size: 20px; font-weight: 700; color: #fff; }
+        .lic-brand-name span { color: #74b8ff; }
+
+        /* ── Alerta ── */
+        .lic-alert {
+            background: #1a1a2e; border: 1px solid #dc2626;
+            border-radius: 20px; max-width: 860px; width: 100%;
+            overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .lic-alert-top {
+            background: #dc2626; padding: 28px 32px;
+            display: flex; align-items: center; gap: 16px;
+        }
+
+        .lic-alert-icon {
+            width: 52px; height: 52px; background: rgba(255,255,255,0.2);
+            border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .lic-alert-icon i { font-size: 24px; color: #fff; }
+
+        .lic-alert-title { font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 3px; }
+        .lic-alert-sub { font-size: 13px; color: rgba(255,255,255,0.8); }
+
+        .lic-body { padding: 32px; }
+
+        .lic-fecha {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(220,38,38,0.15); border: 1px solid rgba(220,38,38,0.3);
+            border-radius: 10px; padding: 10px 18px;
+            font-size: 13px; color: #fca5a5; font-weight: 600;
+            margin-bottom: 28px;
+        }
+
+        /* ── Planes ── */
+        .lic-planes-title {
+            font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.5);
+            text-transform: uppercase; letter-spacing: 0.6px;
+            margin-bottom: 16px;
+        }
+
+        .lic-planes {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        @media (max-width: 600px) { .lic-planes { grid-template-columns: 1fr; } }
+
+        .lic-plan {
+            background: #0d1b2e; border: 1px solid #1e3a5f;
+            border-radius: 14px; padding: 22px 18px;
+            text-align: center;
+            transition: border-color 0.2s, transform 0.2s;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+
+        .lic-plan:hover { border-color: #1a5fa8; transform: translateY(-4px); }
+        .lic-plan.popular { border-color: #f59e0b; }
+
+        .lic-plan-badge {
+            display: inline-block;
+            background: #f59e0b; color: #000;
+            border-radius: 20px; padding: 3px 12px;
+            font-size: 10px; font-weight: 800;
+        }
+
+        .lic-plan-name { font-size: 16px; font-weight: 800; color: #fff; }
+
+        .lic-plan-price {
+            font-size: 28px; font-weight: 900; color: #4ade80;
+        }
+
+        .lic-plan-price span { font-size: 13px; color: #6b7c93; font-weight: 400; }
+
+        .lic-plan-desc { font-size: 12px; color: #6b7c93; line-height: 1.5; }
+
+        .lic-plan-btn {
+            display: block; margin-top: auto;
+            background: #1a5fa8; color: #fff;
+            border: none; border-radius: 10px; padding: 11px;
+            font-size: 13px; font-weight: 700;
+            text-decoration: none; cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .lic-plan-btn:hover { background: #002d5a; color: #fff; }
+        .lic-plan.popular .lic-plan-btn { background: #f59e0b; color: #000; }
+        .lic-plan.popular .lic-plan-btn:hover { background: #d97706; color: #000; }
+
+        /* ── Contacto ── */
+        .lic-contact {
+            background: #0d1b2e; border: 1px solid #1e3a5f;
+            border-radius: 12px; padding: 18px 22px;
+            display: flex; align-items: center; gap: 14px;
+        }
+
+        .lic-contact-icon {
+            width: 42px; height: 42px; background: #25D366;
+            border-radius: 10px; display: flex;
+            align-items: center; justify-content: center; flex-shrink: 0;
+        }
+
+        .lic-contact-icon i { font-size: 20px; color: #fff; }
+        .lic-contact-label { font-size: 11px; color: #6b7c93; margin-bottom: 2px; }
+        .lic-contact-val { font-size: 14px; font-weight: 700; color: #fff; }
+
+        .lic-footer { font-size: 11px; color: #374151; margin-top: 24px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div class="lic-brand">
+        <div class="lic-logo">
+            <img src="{% static 'logo.png' %}" alt="Logo">
+        </div>
+        <span class="lic-brand-name">Aquatus <span>Prime</span></span>
+    </div>
+
+    <div class="lic-alert">
+        <div class="lic-alert-top">
+            <div class="lic-alert-icon">
+                <i class="bi bi-shield-x-fill"></i>
+            </div>
+            <div>
+                <div class="lic-alert-title">⚠️ Sistema Bloqueado</div>
+                <div class="lic-alert-sub">La licencia de Aquatus Prime ha caducado. Selecciona un plan para reactivar.</div>
+            </div>
+        </div>
+
+        <div class="lic-body">
+            {% if fecha %}
+            <div class="lic-fecha">
+                <i class="bi bi-calendar-x-fill"></i>
+                Venció el: {{ fecha|date:"d/m/Y" }}
+            </div>
+            {% endif %}
+
+            <div class="lic-planes-title">Selecciona tu plan de renovación</div>
+
+            <div class="lic-planes">
+                <div class="lic-plan">
+                    <div class="lic-plan-name">1 Mes</div>
+                    <div class="lic-plan-price">$50.000 <span>COP</span></div>
+                    <div class="lic-plan-desc">Ideal para pagos mensuales flexibles.</div>
+                    <a href="/renovar/1/" class="lic-plan-btn">
+                        <i class="bi bi-credit-card me-1"></i> Contratar
+                    </a>
+                </div>
+
+                <div class="lic-plan popular">
+                    <div class="lic-plan-badge">⭐ MÁS POPULAR</div>
+                    <div class="lic-plan-name">6 Meses</div>
+                    <div class="lic-plan-price">$250.000 <span>COP</span></div>
+                    <div class="lic-plan-desc">Ahorra $50.000 vs pago mensual.</div>
+                    <a href="/renovar/6/" class="lic-plan-btn">
+                        <i class="bi bi-credit-card me-1"></i> Contratar
+                    </a>
+                </div>
+
+                <div class="lic-plan">
+                    <div class="lic-plan-name">1 Año</div>
+                    <div class="lic-plan-price">$450.000 <span>COP</span></div>
+                    <div class="lic-plan-desc">La mejor inversión. Ahorra 3 meses.</div>
+                    <a href="/renovar/12/" class="lic-plan-btn">
+                        <i class="bi bi-credit-card me-1"></i> Contratar
+                    </a>
+                </div>
+            </div>
+
+            <div class="lic-contact">
+                <div class="lic-contact-icon">
+                    <i class="bi bi-whatsapp"></i>
+                </div>
+                <div>
+                    <div class="lic-contact-label">¿Prefieres pagar por transferencia directa? Contacta a:</div>
+                    <div class="lic-contact-val">Monica Sandoval · WhatsApp: <strong>3107776316</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="lic-footer">
+        Aquatus Prime v2.0 · Control de Acceso y Gestión Digital
+    </div>
+
+</body>
+</html>

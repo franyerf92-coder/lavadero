@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}¡Todo listo! - Aquatus Prime{% endblock %}
+
+{% block extra_css %}
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background-color: #f0f4f8;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 16px;
+    }
+
+    /* ── CARD CONFIRMACIÓN ── */
+    .conf-card {
+        background: #fff;
+        border: 1px solid #e8edf3;
+        border-radius: 24px;
+        max-width: 540px;
+        width: 100%;
+        overflow: hidden;
+        box-shadow: 0 12px 40px rgba(0,0,0,0.1);
+    }
+
+    /* Banda superior verde */
+    .conf-top {
+        background: #059669;
+        padding: 36px 32px 32px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .conf-top::before {
+        content: '';
+        position: absolute;
+        top: -40px; right: -40px;
+        width: 160px; height: 160px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.08);
+    }
+
+    .conf-top::after {
+        content: '';
+        position: absolute;
+        bottom: -60px; left: -30px;
+        width: 200px; height: 200px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.06);
+    }
+
+    .conf-icon-wrap {
+        width: 80px; height: 80px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 50%;
+        display: inline-flex; align-items: center; justify-content: center;
+        margin-bottom: 16px;
+        position: relative; z-index: 1;
+    }
+
+    .conf-icon-wrap i {
+        font-size: 40px; color: #fff;
+    }
+
+    .conf-top-title {
+        font-size: 26px; font-weight: 800; color: #fff;
+        position: relative; z-index: 1;
+        margin-bottom: 6px;
+    }
+
+    .conf-top-sub {
+        font-size: 14px; color: rgba(255,255,255,0.8);
+        position: relative; z-index: 1;
+        line-height: 1.6;
+    }
+
+    /* ── CUERPO ── */
+    .conf-body { padding: 32px; }
+
+    .conf-info-box {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin-bottom: 24px;
+        display: flex; align-items: flex-start; gap: 12px;
+    }
+
+    .conf-info-icon {
+        width: 36px; height: 36px;
+        background: #059669;
+        border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .conf-info-icon i { font-size: 16px; color: #fff; }
+
+    .conf-info-text {
+        font-size: 13px; color: #065f46; line-height: 1.6;
+    }
+
+    .conf-info-text strong { font-weight: 700; }
+
+    .conf-divider {
+        height: 1px; background: #f0f4f8;
+        margin-bottom: 24px;
+    }
+
+    .conf-brand {
+        text-align: center; margin-bottom: 24px;
+    }
+
+    .conf-brand-name {
+        font-size: 15px; font-weight: 700; color: #1a5fa8;
+    }
+
+    .conf-brand-sub {
+        font-size: 12px; color: #6b7c93; margin-top: 2px;
+    }
+
+    /* ── BOTONES ── */
+    .conf-actions { display: flex; flex-direction: column; gap: 10px; }
+
+    .conf-btn {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        border-radius: 11px; padding: 13px;
+        font-size: 14px; font-weight: 700;
+        cursor: pointer; font-family: inherit;
+        transition: all 0.15s; text-decoration: none;
+        border: none;
+    }
+
+    .conf-btn-primary {
+        background: #1a5fa8; color: #fff;
+    }
+
+    .conf-btn-primary:hover { background: #002d5a; color: #fff; }
+
+    .conf-btn-outline {
+        background: #fff;
+        border: 1px solid #e8edf3;
+        color: #374151;
+    }
+
+    .conf-btn-outline:hover { background: #f5f7fa; color: #374151; }
+
+    /* ── FOOTER ── */
+    .conf-footer {
+        text-align: center; padding: 0 32px 24px;
+        font-size: 11px; color: #9ca3af;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="conf-card">
+
+    <!-- Banda verde ── -->
+    <div class="conf-top">
+        <div class="conf-icon-wrap">
+            <i class="bi bi-check-lg"></i>
+        </div>
+        <div class="conf-top-title">¡Pedido Recibido!</div>
+        <div class="conf-top-sub">
+            Tu orden ha sido registrada correctamente.<br>
+            Nuestro equipo empezará a trabajar en tu vehículo de inmediato.
+        </div>
+    </div>
+
+    <!-- Cuerpo ── -->
+    <div class="conf-body">
+
+        <div class="conf-info-box">
+            <div class="conf-info-icon">
+                <i class="bi bi-info-lg"></i>
+            </div>
+            <div class="conf-info-text">
+                <strong>¿Qué sigue?</strong><br>
+                Un lavador tomará tu servicio y recibirás una notificación por WhatsApp cuando esté listo. También puedes escanear el código QR en recepción para seguir el estado en tiempo real.
+            </div>
+        </div>
+
+        <div class="conf-divider"></div>
+
+        <div class="conf-brand">
+            <div class="conf-brand-name">¡Gracias por preferir Aquatus Prime!</div>
+            <div class="conf-brand-sub">Carwash Premium & High-Pressure Technology</div>
+        </div>
+
+        <div class="conf-actions">
+            <a href="{% url 'pedido_qr' %}" class="conf-btn conf-btn-outline">
+                <i class="bi bi-qr-code"></i>
+                Ver mi pedido en tiempo real
+            </a>
+            <a href="{% url 'home' %}" class="conf-btn conf-btn-primary">
+                <i class="bi bi-house-fill"></i>
+                Volver al inicio
+            </a>
+        </div>
+
+    </div>
+
+    <div class="conf-footer">
+        Aquatus Prime © 2026 · Desarrollado por Monica Sandoval · Ingeniería de Sistemas
+    </div>
+
+</div>
+{% endblock %}

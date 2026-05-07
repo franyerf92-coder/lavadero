@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+
+{% block title %}Califica nuestro servicio - Aquatus Prime{% endblock %}
+
+{% block extra_css %}
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background-color: #f0f4f8;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 16px;
+    }
+
+    .cal-wrap {
+        width: 100%;
+        max-width: 520px;
+    }
+
+    /* ── LOGO HEADER ── */
+    .cal-brand {
+        text-align: center;
+        margin-bottom: 28px;
+    }
+
+    .cal-brand-logo {
+        width: 60px; height: 60px;
+        background: #002d5a;
+        border-radius: 16px;
+        display: inline-flex; align-items: center; justify-content: center;
+        margin-bottom: 12px;
+        overflow: hidden;
+    }
+
+    .cal-brand-logo img { width: 46px; height: 46px; object-fit: contain; }
+
+    .cal-brand-name {
+        font-size: 18px; font-weight: 800; color: #0d1b2e;
+        display: block;
+    }
+
+    .cal-brand-name span { color: #1a5fa8; }
+
+    .cal-brand-sub {
+        font-size: 13px; color: #6b7c93;
+        display: block; margin-top: 2px;
+    }
+
+    /* ── CARD ── */
+    .cal-card {
+        background: #fff;
+        border: 1px solid #e8edf3;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+    }
+
+    .cal-card-head {
+        background: #1a5fa8;
+        padding: 22px 28px;
+        text-align: center;
+    }
+
+    .cal-card-head-title {
+        font-size: 17px; font-weight: 800; color: #fff;
+        display: flex; align-items: center;
+        justify-content: center; gap: 8px;
+    }
+
+    .cal-card-head-sub {
+        font-size: 13px; color: rgba(255,255,255,0.7);
+        margin-top: 4px;
+    }
+
+    .cal-card-body { padding: 28px; }
+
+    /* ── FIELDS ── */
+    .cal-field { margin-bottom: 22px; }
+
+    .cal-label {
+        display: block;
+        font-size: 10px; font-weight: 700;
+        color: #6b7c93; text-transform: uppercase;
+        letter-spacing: 0.6px; margin-bottom: 8px;
+    }
+
+    .cal-select, .cal-textarea {
+        width: 100%;
+        background: #f5f7fa;
+        border: 1px solid #e8edf3;
+        border-radius: 11px;
+        padding: 12px 16px;
+        font-size: 14px; color: #0d1b2e;
+        outline: none; font-family: inherit;
+        transition: border-color 0.15s, box-shadow 0.15s;
+        appearance: none;
+    }
+
+    .cal-select:focus, .cal-textarea:focus {
+        border-color: #1a5fa8;
+        box-shadow: 0 0 0 3px rgba(26,95,168,0.1);
+    }
+
+    .cal-select-wrap {
+        position: relative;
+    }
+
+    .cal-select-wrap::after {
+        content: '';
+        position: absolute;
+        right: 14px; top: 50%;
+        transform: translateY(-50%);
+        width: 0; height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-top: 6px solid #6b7c93;
+        pointer-events: none;
+    }
+
+    .cal-textarea { resize: vertical; min-height: 100px; }
+
+    /* Estrellas preview */
+    .cal-stars-preview {
+        display: flex; gap: 6px; margin-top: 10px;
+        justify-content: center;
+    }
+
+    .cal-star {
+        font-size: 28px; color: #d1d5db;
+        cursor: pointer; transition: color 0.1s;
+        line-height: 1;
+    }
+
+    .cal-star.active { color: #f59e0b; }
+
+    /* ── SUBMIT ── */
+    .cal-submit {
+        width: 100%;
+        background: #059669; color: #fff;
+        border: none; border-radius: 11px; padding: 14px;
+        font-size: 14px; font-weight: 700;
+        cursor: pointer; font-family: inherit;
+        transition: background 0.15s;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+
+    .cal-submit:hover { background: #047857; }
+
+    /* ── FOOTER ── */
+    .cal-footer {
+        text-align: center; margin-top: 20px;
+        font-size: 11px; color: #9ca3af;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cal-wrap">
+
+    <div class="cal-brand">
+        <div class="cal-brand-logo">
+            <img src="{% load static %}{% static 'logo.png' %}" alt="Logo Aquatus Prime">
+        </div>
+        <span class="cal-brand-name">Aquatus <span>Prime</span></span>
+        <span class="cal-brand-sub">Tu opinión nos ayuda a mejorar</span>
+    </div>
+
+    <div class="cal-card">
+        <div class="cal-card-head">
+            <div class="cal-card-head-title">
+                <i class="bi bi-stars"></i>
+                Califica nuestro servicio
+            </div>
+            <div class="cal-card-head-sub">Solo toma un momento y nos ayuda muchísimo</div>
+        </div>
+
+        <div class="cal-card-body">
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="cal-field">
+                    <label class="cal-label">¿Quién te atendió?</label>
+                    <div class="cal-select-wrap">
+                        <select name="empleado" class="cal-select" required>
+                            <option value="" disabled selected>Selecciona un empleado...</option>
+                            {% for e in empleados %}
+                                <option value="{{ e.id }}">{{ e.first_name }} {{ e.last_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="cal-field">
+                    <label class="cal-label">Calificación</label>
+                    <div class="cal-select-wrap">
+                        <select name="estrellas" class="cal-select" id="selectEstrellas">
+                            <option value="5">⭐⭐⭐⭐⭐ — Excelente</option>
+                            <option value="4">⭐⭐⭐⭐ — Muy Bueno</option>
+                            <option value="3">⭐⭐⭐ — Regular</option>
+                            <option value="2">⭐⭐ — Malo</option>
+                            <option value="1">⭐ — Muy Malo</option>
+                        </select>
+                    </div>
+                    <div class="cal-stars-preview" id="starsPreview">
+                        <span class="cal-star active" data-v="1">★</span>
+                        <span class="cal-star active" data-v="2">★</span>
+                        <span class="cal-star active" data-v="3">★</span>
+                        <span class="cal-star active" data-v="4">★</span>
+                        <span class="cal-star active" data-v="5">★</span>
+                    </div>
+                </div>
+
+                <div class="cal-field" style="margin-bottom:28px;">
+                    <label class="cal-label">Comentario adicional (opcional)</label>
+                    <textarea name="comentario" class="cal-textarea"
+                        placeholder="Cuéntanos qué tal fue tu experiencia..."></textarea>
+                </div>
+
+                <button type="submit" class="cal-submit">
+                    <i class="bi bi-send-fill"></i>
+                    Enviar Calificación
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="cal-footer">
+        Aquatus Prime © 2026 · Gracias por tu tiempo
+    </div>
+</div>
+
+<script>
+    const sel = document.getElementById('selectEstrellas');
+    const stars = document.querySelectorAll('.cal-star');
+
+    function updateStars(val) {
+        stars.forEach(s => {
+            s.classList.toggle('active', parseInt(s.dataset.v) <= val);
+        });
+    }
+
+    sel.addEventListener('change', () => updateStars(parseInt(sel.value)));
+
+    stars.forEach(s => {
+        s.addEventListener('click', () => {
+            const val = parseInt(s.dataset.v);
+            sel.value = val;
+            updateStars(val);
+        });
+    });
+
+    updateStars(parseInt(sel.value));
+</script>
+{% endblock %}

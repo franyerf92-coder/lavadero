@@ -1,0 +1,527 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte de Operaciones - Aquatus Prime</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #f0f4f8;
+            min-height: 100vh;
+        }
+
+        /* ── NAV ── */
+        .rp-nav {
+            background: #1a1a2e;
+            padding: 0 32px;
+            height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .rp-nav-left { display: flex; align-items: center; gap: 10px; }
+
+        .rp-nav-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: #4ade80;
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+        .rp-nav-label { font-size: 13px; color: rgba(255,255,255,0.65); }
+        .rp-nav-label strong { color: #fff; }
+
+        .rp-nav-right { display: flex; gap: 8px; }
+
+        .rp-nav-btn {
+            display: flex; align-items: center; gap: 6px;
+            background: rgba(255,255,255,0.08);
+            border: 0.5px solid rgba(255,255,255,0.15);
+            border-radius: 7px;
+            padding: 6px 14px;
+            font-size: 12px; color: rgba(255,255,255,0.75);
+            cursor: pointer; font-family: inherit;
+            transition: background 0.15s;
+            text-decoration: none;
+        }
+
+        .rp-nav-btn:hover { background: rgba(255,255,255,0.14); color: rgba(255,255,255,0.9); }
+        .rp-nav-btn-solid { background: #1a5fa8; border-color: #1a5fa8; color: #fff; }
+        .rp-nav-btn-solid:hover { background: #002d5a; color: #fff; }
+
+        /* ── HEADER ── */
+        .rp-header {
+            background: #fff;
+            border-bottom: 1px solid #e8edf3;
+            padding: 22px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .rp-header h1 {
+            font-size: 24px; font-weight: 800; color: #0d1b2e;
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 4px;
+        }
+
+        .rp-header p { font-size: 13px; color: #6b7c93; }
+
+        .rp-hbtn {
+            display: flex; align-items: center; gap: 7px;
+            border-radius: 10px; padding: 10px 20px;
+            font-size: 13px; font-weight: 700;
+            cursor: pointer; font-family: inherit;
+            border: none; transition: all 0.15s;
+            text-decoration: none;
+        }
+
+        .rp-hbtn-out {
+            background: #fff; border: 1px solid #e8edf3; color: #374151;
+        }
+        .rp-hbtn-out:hover { background: #f5f7fa; color: #374151; }
+
+        .rp-hbtn-dark { background: #1a1a2e; color: #fff; }
+        .rp-hbtn-dark:hover { background: #0d1b2e; color: #fff; }
+
+        /* ── FILTROS ── */
+        .rp-filter-wrap { padding: 20px 32px 0; }
+
+        .rp-filter-card {
+            background: #fff;
+            border: 1px solid #e8edf3;
+            border-radius: 14px;
+            padding: 20px 24px;
+        }
+
+        .rp-filter-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 16px;
+            align-items: end;
+        }
+
+        @media (max-width: 700px) { .rp-filter-grid { grid-template-columns: 1fr; } }
+
+        .rp-flabel {
+            display: block;
+            font-size: 10px; font-weight: 700;
+            color: #6b7c93; text-transform: uppercase;
+            letter-spacing: 0.5px; margin-bottom: 7px;
+        }
+
+        .rp-finput {
+            width: 100%;
+            background: #f5f7fa;
+            border: 1px solid #e8edf3;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 13px; color: #0d1b2e;
+            outline: none; font-family: inherit;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .rp-finput:focus {
+            border-color: #1a5fa8;
+            box-shadow: 0 0 0 3px rgba(26,95,168,0.1);
+        }
+
+        .rp-filter-btns { display: flex; gap: 8px; }
+
+        .rp-fbtn {
+            display: flex; align-items: center; gap: 6px;
+            border: none; border-radius: 10px;
+            padding: 10px 18px;
+            font-size: 13px; font-weight: 700;
+            cursor: pointer; font-family: inherit;
+            white-space: nowrap; transition: all 0.15s;
+        }
+
+        .rp-fbtn-primary { background: #1a5fa8; color: #fff; }
+        .rp-fbtn-primary:hover { background: #002d5a; }
+        .rp-fbtn-light { background: #f5f7fa; border: 1px solid #e8edf3; color: #6b7c93; }
+        .rp-fbtn-light:hover { background: #e8edf3; }
+
+        /* ── KPIs ── */
+        .rp-kpis {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            padding: 20px 32px 0;
+        }
+
+        @media (max-width: 700px) { .rp-kpis { grid-template-columns: 1fr; } }
+
+        .rp-kpi {
+            background: #fff;
+            border: 1px solid #e8edf3;
+            border-radius: 14px;
+            padding: 22px 24px;
+            display: flex; align-items: center;
+            justify-content: space-between;
+            transition: transform 0.15s;
+        }
+
+        .rp-kpi:hover { transform: translateY(-2px); }
+
+        .rp-kpi-label {
+            font-size: 11px; font-weight: 700;
+            color: #6b7c93; text-transform: uppercase;
+            letter-spacing: 0.5px; margin-bottom: 6px;
+        }
+
+        .rp-kpi-val { font-size: 28px; font-weight: 800; }
+        .kv-green { color: #059669; }
+        .kv-red   { color: #dc2626; }
+        .kv-blue  { color: #1a5fa8; }
+
+        .rp-kpi-icon {
+            width: 52px; height: 52px;
+            border-radius: 13px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .rp-kpi-icon i { font-size: 22px; }
+        .ki-g { background: #f0fdf4; } .ki-g i { color: #059669; }
+        .ki-r { background: #fef2f2; } .ki-r i { color: #dc2626; }
+        .ki-b { background: #eff6ff; } .ki-b i { color: #1a5fa8; }
+
+        /* ── BODY ── */
+        .rp-body {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 14px;
+            padding: 20px 32px 48px;
+        }
+
+        @media (max-width: 960px) { .rp-body { grid-template-columns: 1fr; } }
+
+        /* ── PANEL ── */
+        .rp-panel {
+            background: #fff;
+            border: 1px solid #e8edf3;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .rp-panel-head {
+            padding: 18px 22px;
+            border-bottom: 1px solid #f0f4f8;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .rp-panel-head i { font-size: 16px; color: #6b7c93; }
+        .rp-panel-title { font-size: 14px; font-weight: 700; color: #0d1b2e; }
+
+        /* ── TABLA ── */
+        .rp-table { width: 100%; border-collapse: collapse; }
+
+        .rp-table thead th {
+            background: #f8fafc;
+            color: #6b7c93;
+            font-size: 10px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.7px;
+            padding: 10px 14px; text-align: left;
+            border-bottom: 1px solid #f0f4f8;
+        }
+
+        .rp-table tbody td {
+            padding: 13px 14px;
+            border-bottom: 1px solid #f8fafc;
+            font-size: 13px; color: #374151;
+            vertical-align: middle;
+        }
+
+        .rp-table tbody tr:last-child td { border-bottom: none; }
+        .rp-table tbody tr:hover td { background: #fafbfc; }
+
+        .td-fecha { color: #9ca3af; font-size: 12px; }
+
+        .td-placa {
+            display: inline-block;
+            background: #1a1a2e; color: #fff;
+            font-size: 11px; font-weight: 800;
+            padding: 3px 9px; border-radius: 5px;
+            letter-spacing: 0.8px;
+        }
+
+        .td-pago {
+            display: inline-block;
+            background: #eff6ff; color: #1a5fa8;
+            border-radius: 20px; padding: 3px 10px;
+            font-size: 11px; font-weight: 600;
+        }
+
+        .td-monto {
+            font-weight: 800; color: #059669; font-size: 14px;
+            text-align: right; padding-right: 20px !important;
+        }
+
+        .td-empty {
+            text-align: center !important;
+            padding: 60px 14px !important;
+            color: #9ca3af; font-size: 13px;
+        }
+
+        /* ── EXPORT PANEL ── */
+        .rp-export {
+            background: #fff;
+            border: 1px solid #e8edf3;
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .rp-export-body {
+            flex: 1;
+            padding: 32px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 14px;
+        }
+
+        .rp-export-icon {
+            width: 64px; height: 64px;
+            background: #f0fdf4;
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .rp-export-icon i { font-size: 28px; color: #059669; }
+
+        .rp-export-title { font-size: 16px; font-weight: 700; color: #0d1b2e; }
+
+        .rp-export-desc {
+            font-size: 13px; color: #6b7c93;
+            line-height: 1.65; max-width: 220px;
+        }
+
+        .rp-divider { height: 1px; background: #f0f4f8; }
+
+        .rp-export-footer {
+            padding: 20px 24px;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+
+        .rp-btn-excel {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            width: 100%;
+            background: #059669; color: #fff;
+            border: none; border-radius: 11px; padding: 14px;
+            font-size: 14px; font-weight: 700;
+            cursor: pointer; font-family: inherit;
+            transition: background 0.15s; text-decoration: none;
+        }
+
+        .rp-btn-excel:hover { background: #047857; color: #fff; }
+
+        .rp-btn-print {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            width: 100%;
+            background: #f5f7fa; border: 1px solid #e8edf3;
+            border-radius: 11px; padding: 12px;
+            font-size: 13px; font-weight: 700;
+            cursor: pointer; font-family: inherit; color: #374151;
+            transition: background 0.15s;
+        }
+
+        .rp-btn-print:hover { background: #e8edf3; }
+
+        /* ── PRINT ── */
+        @media print {
+            .rp-nav, .rp-hbtn-group, .rp-filter-wrap, .rp-export { display: none !important; }
+            .rp-body { grid-template-columns: 1fr; }
+            .rp-header { border-bottom: 1px solid #ccc; }
+            body { background: #fff; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── Nav ── -->
+    <div class="rp-nav">
+        <div class="rp-nav-left">
+            <div class="rp-nav-dot"></div>
+            <span class="rp-nav-label">
+                <i class="bi bi-bar-chart-line" style="margin-right:5px;"></i>
+                Reporte de Operaciones · <strong>Aquatus Prime</strong>
+            </span>
+        </div>
+        <div class="rp-nav-right">
+            <button class="rp-nav-btn" onclick="window.print()">
+                <i class="bi bi-printer"></i> Imprimir
+            </button>
+            <a href="{% url 'caja' %}" class="rp-nav-btn rp-nav-btn-solid">
+                <i class="bi bi-arrow-left"></i> Volver a Caja
+            </a>
+        </div>
+    </div>
+
+    <!-- ── Header ── -->
+    <div class="rp-header">
+        <div>
+            <h1>
+                <i class="bi bi-bar-chart-line-fill" style="color:#1a5fa8;font-size:22px;"></i>
+                Reporte de Operaciones
+            </h1>
+            <p>Consulta histórica de ventas y gastos</p>
+        </div>
+        <div class="rp-hbtn-group d-flex gap-2">
+            <button class="rp-hbtn rp-hbtn-out" onclick="window.print()">
+                <i class="bi bi-printer"></i> Imprimir
+            </button>
+            <a href="{% url 'caja' %}" class="rp-hbtn rp-hbtn-dark">
+                <i class="bi bi-arrow-left"></i> Volver a Caja
+            </a>
+        </div>
+    </div>
+
+    <!-- ── Filtros ── -->
+    <div class="rp-filter-wrap">
+        <div class="rp-filter-card">
+            <form method="GET">
+                <div class="rp-filter-grid">
+                    <div>
+                        <label class="rp-flabel">Fecha inicio</label>
+                        <input type="date" name="fecha_inicio" class="rp-finput" value="{{ fecha_inicio }}">
+                    </div>
+                    <div>
+                        <label class="rp-flabel">Fecha fin</label>
+                        <input type="date" name="fecha_fin" class="rp-finput" value="{{ fecha_fin }}">
+                    </div>
+                    <div class="rp-filter-btns">
+                        <button type="submit" class="rp-fbtn rp-fbtn-primary">
+                            <i class="bi bi-search"></i> Consultar
+                        </button>
+                        <a href="{% url 'reporte_diario' %}" class="rp-fbtn rp-fbtn-light" style="text-decoration:none;">
+                            <i class="bi bi-eraser"></i> Limpiar
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ── KPIs ── -->
+    <div class="rp-kpis">
+        <div class="rp-kpi">
+            <div>
+                <div class="rp-kpi-label">Total ingresos</div>
+                <div class="rp-kpi-val kv-green">$ {{ total_ventas|default:"0" }}</div>
+            </div>
+            <div class="rp-kpi-icon ki-g">
+                <i class="bi bi-cash-stack"></i>
+            </div>
+        </div>
+        <div class="rp-kpi">
+            <div>
+                <div class="rp-kpi-label">Total gastos</div>
+                <div class="rp-kpi-val kv-red">$ {{ total_gastos|default:"0" }}</div>
+            </div>
+            <div class="rp-kpi-icon ki-r">
+                <i class="bi bi-cart-dash-fill"></i>
+            </div>
+        </div>
+        <div class="rp-kpi">
+            <div>
+                <div class="rp-kpi-label">Utilidad neta</div>
+                <div class="rp-kpi-val kv-blue">$ {{ utilidad_neta|default:"0" }}</div>
+            </div>
+            <div class="rp-kpi-icon ki-b">
+                <i class="bi bi-piggy-bank-fill"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Body ── -->
+    <div class="rp-body">
+
+        <!-- Tabla de servicios -->
+        <div class="rp-panel">
+            <div class="rp-panel-head">
+                <i class="bi bi-receipt-cutoff"></i>
+                <span class="rp-panel-title">Detalle de Servicios Realizados</span>
+            </div>
+            <div class="table-responsive">
+                <table class="rp-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Placa</th>
+                            <th>Servicio</th>
+                            <th>Pago</th>
+                            <th style="text-align:right;padding-right:20px;">Monto</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for orden in ordenes %}
+                        <tr>
+                            <td class="td-fecha">{{ orden.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                            <td><span class="td-placa">{{ orden.placa|upper }}</span></td>
+                            <td style="font-weight:600;">{{ orden.servicio.nombre }}</td>
+                            <td><span class="td-pago">{{ orden.get_metodo_pago_display }}</span></td>
+                            <td class="td-monto">${{ orden.total }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="td-empty">
+                                <i class="bi bi-inbox" style="font-size:2rem;display:block;margin-bottom:10px;color:#d1d5db;"></i>
+                                No se encontraron registros para estas fechas.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Panel exportar -->
+        <div class="rp-export">
+            <div class="rp-panel-head">
+                <i class="bi bi-download"></i>
+                <span class="rp-panel-title">Exportar Datos</span>
+            </div>
+            <div class="rp-export-body">
+                <div class="rp-export-icon">
+                    <i class="bi bi-file-earmark-excel-fill"></i>
+                </div>
+                <div class="rp-export-title">Reporte para Contador</div>
+                <div class="rp-export-desc">
+                    Descarga el detalle completo en formato Excel con todas las transacciones del período seleccionado.
+                </div>
+            </div>
+            <div class="rp-divider"></div>
+            <div class="rp-export-footer">
+                <a href="{% url 'descargar_reporte_excel' %}?fecha_inicio={{ fecha_inicio }}&fecha_fin={{ fecha_fin }}"
+                   class="rp-btn-excel">
+                    <i class="bi bi-file-earmark-excel-fill"></i>
+                    Excel para Contador
+                </a>
+                <button onclick="window.print()" class="rp-btn-print">
+                    <i class="bi bi-printer"></i>
+                    Imprimir Vista
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pago Exitoso - Aquatus Prime</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f0f4f8; min-height: 100vh;
+            display: flex; align-items: center; justify-content: center; padding: 24px;
+        }
+        .pay-card {
+            background: #fff; border-radius: 24px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.1);
+            max-width: 480px; width: 100%; overflow: hidden; text-align: center;
+        }
+        .pay-top {
+            background: #059669; padding: 48px 32px 40px; position: relative; overflow: hidden;
+        }
+        .pay-top::before {
+            content:''; position:absolute; top:-50px; right:-50px;
+            width:180px; height:180px; border-radius:50%;
+            background:rgba(255,255,255,0.08);
+        }
+        .pay-icon {
+            width: 80px; height: 80px; background: rgba(255,255,255,0.2);
+            border-radius: 50%; display: inline-flex;
+            align-items: center; justify-content: center; margin-bottom: 16px;
+            position: relative; z-index: 1;
+        }
+        .pay-icon i { font-size: 38px; color: #fff; }
+        .pay-title { font-size: 26px; font-weight: 800; color: #fff; position: relative; z-index: 1; margin-bottom: 6px; }
+        .pay-sub { font-size: 14px; color: rgba(255,255,255,0.8); position: relative; z-index: 1; }
+        .pay-body { padding: 36px 40px 40px; }
+        .pay-info {
+            background: #f0fdf4; border: 1px solid #bbf7d0;
+            border-radius: 12px; padding: 18px 20px; margin-bottom: 28px;
+            display: flex; gap: 12px; align-items: flex-start; text-align: left;
+        }
+        .pay-info-icon {
+            width: 36px; height: 36px; background: #059669;
+            border-radius: 8px; display: flex;
+            align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .pay-info-icon i { font-size: 16px; color: #fff; }
+        .pay-info-text { font-size: 13px; color: #065f46; line-height: 1.6; }
+        .pay-btn {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            background: #002d5a; color: #fff; border: none;
+            border-radius: 12px; padding: 14px 28px;
+            font-size: 14px; font-weight: 700; text-decoration: none;
+            transition: background 0.15s; width: 100%;
+        }
+        .pay-btn:hover { background: #1a5fa8; color: #fff; }
+        .pay-footer { font-size: 11px; color: #9ca3af; margin-top: 16px; }
+    </style>
+</head>
+<body>
+    <div class="pay-card">
+        <div class="pay-top">
+            <div class="pay-icon"><i class="bi bi-check-lg"></i></div>
+            <div class="pay-title">¡Pago Recibido!</div>
+            <div class="pay-sub">Tu licencia ha sido renovada exitosamente.</div>
+        </div>
+        <div class="pay-body">
+            <div class="pay-info">
+                <div class="pay-info-icon"><i class="bi bi-info-lg"></i></div>
+                <div class="pay-info-text">
+                    <strong>¿Qué sigue?</strong><br>
+                    Tu sistema se activará automáticamente en unos minutos. Si el acceso no se restaura, contacta al soporte técnico.
+                </div>
+            </div>
+            <a href="/" class="pay-btn">
+                <i class="bi bi-house-fill"></i> Volver al Sistema
+            </a>
+            <div class="pay-footer">Aquatus Prime © 2026 · Gracias por tu preferencia</div>
+        </div>
+    </div>
+</body>
+</html>

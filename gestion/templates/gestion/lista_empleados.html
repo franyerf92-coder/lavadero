@@ -1,0 +1,229 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Personal - Aquatus Prime</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+        }
+
+        /* ── NAV ── */
+        .ps-nav {
+            background: #1a1a2e;
+            padding: 0 32px; height: 54px;
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .ps-nav-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .ps-nav-logo { width: 34px; height: 34px; background: #002d5a; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; }
+        .ps-nav-title { color: white; font-size: 16px; font-weight: 500; }
+
+        /* ── KPI CARDS ── */
+        .kpi-container { padding: 24px 32px; }
+        .kpi-card {
+            background: white; border-radius: 12px; padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            border: 1px solid #e1e8ed;
+        }
+        .kpi-label { font-size: 12px; color: #6b7c93; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 8px; }
+        .kpi-value { font-size: 28px; font-weight: 700; color: #1a1f36; }
+
+        /* ── MAIN CONTENT ── */
+        .main-section { padding: 0 32px 40px 32px; }
+
+        .ps-toolbar {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 24px; gap: 16px;
+        }
+        .search-wrapper { position: relative; flex-grow: 1; max-width: 400px; }
+        .search-wrapper i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #a3acb9; }
+        .ps-input {
+            width: 100%; padding: 10px 10px 10px 40px;
+            background: white; border: 1px solid #d8e0e8; border-radius: 8px;
+            font-size: 14px; transition: all 0.2s;
+        }
+        .ps-input:focus { border-color: #002d5a; outline: none; box-shadow: 0 0 0 3px rgba(0,45,90,0.1); }
+
+        .emp-card {
+            background: white; border: 1px solid #e1e8ed; border-radius: 12px;
+            padding: 20px; transition: all 0.2s; position: relative; height: 100%;
+        }
+        .emp-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        
+        .emp-badge {
+            position: absolute; top: 16px; right: 16px;
+            padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600;
+        }
+        .badge-activo { background: #e3f9eb; color: #1a7f37; }
+        .badge-retirado { background: #fff0f0; color: #cf222e; }
+
+        .emp-info { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+        .emp-avatar {
+            width: 56px; height: 56px; border-radius: 12px;
+            object-fit: cover; background: #f0f4f8;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; color: #002d5a; font-size: 20px;
+        }
+        .emp-name { font-size: 16px; font-weight: 700; color: #1a1f36; margin: 0; }
+        .emp-role { font-size: 13px; color: #6b7c93; margin: 0; }
+
+        .emp-details { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        .detail-item { font-size: 12px; color: #4f5b76; }
+        .detail-item i { color: #a3acb9; margin-right: 6px; }
+
+        .mfield-label { display: block; font-size: 13px; font-weight: 600; color: #4f5b76; margin-bottom: 6px; }
+        .mfield-input {
+            width: 100%; padding: 10px; border: 1px solid #d8e0e8; border-radius: 8px;
+            font-size: 14px; margin-bottom: 16px;
+        }
+        .btn-submit-modal { background: #002d5a; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <nav class="ps-nav">
+        <a href="/" class="ps-nav-brand">
+            <div class="ps-nav-logo">A</div>
+            <span class="ps-nav-title">Aquatus Prime / Personal</span>
+        </a>
+        <div class="d-flex gap-3">
+            <button class="btn btn-sm btn-outline-light border-0" data-bs-toggle="modal" data-bs-target="#modalNomina">
+                <i class="bi bi-calculator me-1"></i> Nómina
+            </button>
+            <a href="{% url 'exportar_personal_excel' %}" class="btn btn-sm btn-outline-light border-0">
+                <i class="bi bi-file-earmark-excel me-1"></i> Exportar
+            </a>
+            <a href="{% url 'crear_empleado' %}" class="btn btn-primary btn-sm px-3 shadow-sm">
+                <i class="bi bi-plus-lg me-1"></i> Nuevo Empleado
+            </a>
+        </div>
+    </nav>
+
+    <div class="kpi-container">
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Nómina</div>
+                    <div class="kpi-value">{{ stats.total|default:"0" }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="kpi-card">
+                    <div class="kpi-label">Personal Activo</div>
+                    <div class="kpi-value" style="color: #1a7f37;">{{ stats.activos|default:"0" }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="kpi-card">
+                    <div class="kpi-label">Retirados</div>
+                    <div class="kpi-value" style="color: #cf222e;">{{ stats.retirados|default:"0" }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="kpi-card">
+                    <div class="kpi-label">Cuentas de Usuario</div>
+                    <div class="kpi-value" style="color: #002d5a;">{{ stats.con_usuario|default:"0" }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="main-section">
+        <div class="ps-toolbar">
+            <form method="GET" class="search-wrapper">
+                <i class="bi bi-search"></i>
+                <input type="text" name="q" value="{{ q }}" class="ps-input" placeholder="Nombre, documento o teléfono...">
+            </form>
+            
+            <form method="GET" class="d-flex gap-2">
+                <select name="cargo" class="ps-input py-1 px-3" style="width: 200px;" onchange="this.form.submit()">
+                    <option value="">Todos los cargos</option>
+                    {% for val, label in cargos %}
+                    <option value="{{ val }}" {% if cargo_sel == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+
+        <div class="row g-4">
+            {% for emp in empleados %}
+            <div class="col-md-4">
+                <div class="emp-card">
+                    <span class="emp-badge {% if emp.estado == 'activo' %}badge-activo{% else %}badge-retirado{% endif %}">
+                        {{ emp.get_estado_display }}
+                    </span>
+                    <div class="emp-info">
+                        {% if emp.foto %}
+                        <img src="{{ emp.foto.url }}" class="emp-avatar">
+                        {% else %}
+                        <div class="emp-avatar">{{ emp.primer_nombre|slice:":1" }}{{ emp.primer_apellido|slice:":1" }}</div>
+                        {% endif %}
+                        <div>
+                            <h3 class="emp-name">{{ emp.primer_nombre }} {{ emp.primer_apellido }}</h3>
+                            <p class="emp-role">{{ emp.get_cargo_display }}</p>
+                        </div>
+                    </div>
+                    <div class="emp-details">
+                        <div class="detail-item"><i class="bi bi-person-vcard"></i> {{ emp.numero_documento }}</div>
+                        <div class="detail-item"><i class="bi bi-telephone"></i> {{ emp.telefono }}</div>
+                        <div class="detail-item"><i class="bi bi-geo-alt"></i> {{ emp.ciudad }}</div>
+                        <div class="detail-item"><i class="bi bi-calendar-event"></i> {{ emp.fecha_ingreso|date:"d M Y" }}</div>
+                    </div>
+                    <div class="d-flex gap-2 border-top pt-3">
+                        <a href="#" class="btn btn-sm w-100 fw-bold" style="background: #f0f4f8; color: #002d5a;">Hoja de Vida</a>
+                        <a href="#" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <p class="text-muted">No se encontraron empleados con los criterios de búsqueda.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <div class="modal fade" id="modalNomina" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+                <form action="{% url 'generar_nomina' %}" method="POST">
+                    {% csrf_token %}
+                    <div class="modal-header border-0 pb-0 mt-2 px-4">
+                        <h5 class="fw-bold" style="color: #1a1f36;">Generar Nómina del Período</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body px-4">
+                        <p class="text-muted small mb-4">Se calcularán comisiones automáticas basadas en los servicios realizados.</p>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="mfield-label">Desde</label>
+                                <input type="date" name="fecha_inicio" class="mfield-input" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="mfield-label">Hasta</label>
+                                <input type="date" name="fecha_fin" class="mfield-input" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 p-4 pt-0">
+                        <button type="button" class="btn btn-light fw-bold" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn-submit-modal shadow-sm px-4">Calcular Nómina</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

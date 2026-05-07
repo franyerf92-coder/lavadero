@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Registro de Servicio - Aquatus Prime{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --azul-oscuro: #002d5a;
+        --azul-brillante: #0056b3;
+    }
+    body { background-color: #f0f2f5; }
+    .header-cliente {
+        background: linear-gradient(135deg, var(--azul-oscuro) 0%, var(--azul-brillante) 100%);
+        color: white;
+        padding: 40px 0;
+        border-radius: 0 0 40px 40px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        margin-bottom: 30px;
+    }
+    .card-registro {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+    .form-control-lg, .form-select-lg {
+        border-radius: 12px;
+        font-size: 1rem;
+    }
+    .btn-registrar {
+        background: var(--azul-oscuro);
+        border: none;
+        border-radius: 15px;
+        padding: 15px;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+    .btn-registrar:hover {
+        background: var(--azul-brillante);
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="header-cliente text-center">
+    <div class="container">
+        <img src="{% static 'logo.png' %}" alt="Logo" style="height: 70px;" class="mb-3">
+        <h1 class="fw-bold">AQUATUS PRIME</h1>
+        <p class="lead mb-0">Registra tu servicio de forma rápida y sencilla</p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card card-registro p-4">
+                <form method="POST" id="formPedido">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-muted small text-uppercase">Placa del Vehículo *</label>
+                        <input type="text" name="placa" id="placa" class="form-control form-control-lg bg-light border-0" placeholder="Ej: ABC123" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-muted small text-uppercase">Nombre del Cliente *</label>
+                        <input type="text" name="nombre_cliente" id="nombre_cliente" class="form-control form-control-lg bg-light border-0" placeholder="¿A quién saludamos?" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-muted small text-uppercase">Tipo de Servicio *</label>
+                        <select name="servicio" id="servicio" class="form-select form-select-lg bg-light border-0" required>
+                            <option value="" selected disabled>Selecciona un servicio...</option>
+                            {% for s in servicios %}
+                                <option value="{{ s.id }}">{{ s.nombre }} - ${{ s.precio }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-muted small text-uppercase">¿Deseas programar una hora?</label>
+                        <input type="datetime-local" name="fecha_cita" id="fecha_cita" class="form-control form-control-lg bg-light border-0">
+                        <div class="form-text mt-2"><i class="bi bi-info-circle"></i> Puedes dejarlo vacío para atención inmediata.</div>
+                    </div>
+
+                    <div class="d-grid mt-5">
+                        <button type="submit" class="btn btn-primary btn-registrar shadow">
+                            REGISTRAR MI PEDIDO <i class="bi bi-arrow-right-circle ms-2"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const formulario = document.getElementById('formPedido');
+    const campoFecha = document.getElementById('fecha_cita');
+
+    formulario.addEventListener('submit', function(e) {
+        // Validamos manualmente los campos que SÍ son obligatorios
+        const placa = document.getElementById('placa');
+        const nombre = document.getElementById('nombre_cliente');
+        const servicio = document.getElementById('servicio');
+
+        if (!placa.value || !nombre.value || !servicio.value) {
+            e.preventDefault();
+            alert("Por favor completa los campos obligatorios (Placa, Nombre y Servicio)");
+            return;
+        }
+
+        // Si el campo de fecha está vacío o incompleto, evitamos que bloquee el envío
+        if (!campoFecha.value) {
+            campoFecha.type = "text";
+            campoFecha.value = ""; 
+        }
+    });
+</script>
+{% endblock %}

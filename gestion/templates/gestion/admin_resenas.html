@@ -1,0 +1,331 @@
+{% extends 'base.html' %}
+
+{% block title %}Control de Calidad - Aquatus Prime{% endblock %}
+
+{% block extra_css %}
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background-color: #f0f4f8;
+        min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    .rs-header {
+        background: #fff;
+        border-bottom: 1px solid #e8edf3;
+        padding: 22px 32px;
+        display: flex; align-items: center; justify-content: space-between;
+        position: sticky; top: 0; z-index: 50;
+    }
+
+    .rs-header-left { display: flex; align-items: center; gap: 12px; }
+
+    .rs-header-icon {
+        width: 44px; height: 44px;
+        background: #fffbeb; border-radius: 11px;
+        display: flex; align-items: center; justify-content: center;
+    }
+
+    .rs-header-icon i { font-size: 20px; color: #f59e0b; }
+
+    .rs-header-title { font-size: 20px; font-weight: 800; color: #0d1b2e; }
+    .rs-header-sub { font-size: 12px; color: #6b7c93; margin-top: 1px; }
+
+    .rs-back-btn {
+        display: flex; align-items: center; gap: 7px;
+        background: #f5f7fa; border: 1px solid #e8edf3;
+        border-radius: 10px; padding: 9px 18px;
+        font-size: 13px; font-weight: 700; color: #374151;
+        text-decoration: none; transition: background 0.15s;
+    }
+
+    .rs-back-btn:hover { background: #e8edf3; color: #374151; }
+
+    /* ── STATS RÁPIDAS ── */
+    .rs-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        padding: 24px 32px 0;
+    }
+
+    @media (max-width: 700px) { .rs-stats { grid-template-columns: 1fr; } }
+
+    .rs-stat {
+        background: #fff; border: 1px solid #e8edf3;
+        border-radius: 14px; padding: 18px 22px;
+        display: flex; align-items: center; gap: 14px;
+    }
+
+    .rs-stat-icon {
+        width: 44px; height: 44px; border-radius: 11px;
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .rs-stat-icon i { font-size: 20px; }
+    .si-gold { background: #fffbeb; } .si-gold i { color: #f59e0b; }
+    .si-blue { background: #eff6ff; } .si-blue i { color: #1a5fa8; }
+    .si-green { background: #f0fdf4; } .si-green i { color: #059669; }
+
+    .rs-stat-label {
+        font-size: 11px; font-weight: 700; color: #6b7c93;
+        text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px;
+    }
+
+    .rs-stat-val { font-size: 22px; font-weight: 800; color: #0d1b2e; }
+
+    /* ── TABLA CARD ── */
+    .rs-table-card {
+        margin: 20px 32px 48px;
+        background: #fff;
+        border: 1px solid #e8edf3;
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .rs-table-head {
+        background: #002d5a;
+        padding: 18px 24px;
+        display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .rs-table-head-title {
+        font-size: 15px; font-weight: 700; color: #fff;
+        display: flex; align-items: center; gap: 8px;
+    }
+
+    .rs-count-badge {
+        background: rgba(255,255,255,0.15);
+        border: 0.5px solid rgba(255,255,255,0.25);
+        border-radius: 20px; padding: 4px 14px;
+        font-size: 11px; color: #fff; font-weight: 600;
+    }
+
+    /* ── TABLE ── */
+    .rs-table { width: 100%; border-collapse: collapse; }
+
+    .rs-table thead th {
+        background: #1a1a2e; color: rgba(255,255,255,0.6);
+        font-size: 10px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.8px;
+        padding: 12px 16px; text-align: left;
+    }
+
+    .rs-table thead th:first-child { padding-left: 24px; }
+
+    .rs-table tbody td {
+        padding: 16px; border-bottom: 1px solid #f0f4f8;
+        font-size: 13px; color: #374151; vertical-align: middle;
+    }
+
+    .rs-table tbody td:first-child { padding-left: 24px; }
+    .rs-table tbody tr:last-child td { border-bottom: none; }
+    .rs-table tbody tr:hover td { background: #fafbfc; }
+
+    /* Celda fecha */
+    .td-fecha-r { color: #9ca3af; font-size: 12px; }
+
+    /* Celda empleado */
+    .td-empleado {
+        display: flex; align-items: center; gap: 10px;
+    }
+
+    .td-empleado-avatar {
+        width: 34px; height: 34px;
+        background: #eff6ff; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 12px; font-weight: 700; color: #1a5fa8;
+        flex-shrink: 0;
+    }
+
+    .td-empleado-name { font-weight: 700; color: #0d1b2e; font-size: 13px; }
+
+    /* Celda estrellas */
+    .td-stars { display: flex; align-items: center; gap: 6px; }
+
+    .td-stars-icons { font-size: 15px; letter-spacing: 1px; }
+
+    .td-stars-num {
+        font-size: 12px; font-weight: 700; color: #6b7c93;
+        background: #f5f7fa; border-radius: 20px;
+        padding: 2px 8px;
+    }
+
+    /* Celda comentario */
+    .td-comentario {
+        font-size: 13px; color: #374151;
+        font-style: italic;
+        max-width: 280px;
+    }
+
+    .td-sin-comentario {
+        font-size: 12px; color: #9ca3af;
+        font-style: italic;
+    }
+
+    /* Rating bar */
+    .td-stars-bar {
+        display: flex; align-items: center; gap: 6px; margin-top: 4px;
+    }
+
+    .td-bar-track {
+        flex: 1; height: 4px; background: #f0f4f8;
+        border-radius: 4px; overflow: hidden; max-width: 80px;
+    }
+
+    .td-bar-fill { height: 4px; border-radius: 4px; background: #f59e0b; }
+
+    /* Vacío */
+    .rs-empty {
+        text-align: center !important;
+        padding: 72px 16px !important;
+        color: #9ca3af; font-size: 13px;
+    }
+
+    .rs-empty i { font-size: 2.5rem; display: block; margin-bottom: 12px; color: #d1d5db; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+    <!-- ── Header ── -->
+    <div class="rs-header">
+        <div class="rs-header-left">
+            <div class="rs-header-icon">
+                <i class="bi bi-star-fill"></i>
+            </div>
+            <div>
+                <div class="rs-header-title">Control de Calidad</div>
+                <div class="rs-header-sub">Calificaciones y comentarios de clientes</div>
+            </div>
+        </div>
+        <a href="{% url 'home' %}" class="rs-back-btn">
+            <i class="bi bi-arrow-left"></i> Volver al Panel
+        </a>
+    </div>
+
+    <!-- ── Stats ── -->
+    <div class="rs-stats">
+        <div class="rs-stat">
+            <div class="rs-stat-icon si-gold">
+                <i class="bi bi-star-fill"></i>
+            </div>
+            <div>
+                <div class="rs-stat-label">Total reseñas</div>
+                <div class="rs-stat-val">{{ resenas|length }}</div>
+            </div>
+        </div>
+        <div class="rs-stat">
+            <div class="rs-stat-icon si-blue">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div>
+                <div class="rs-stat-label">Empleados evaluados</div>
+                <div class="rs-stat-val">
+                    {{ resenas|dictsortreversed:"empleado"|length|default:"0" }}
+                </div>
+            </div>
+        </div>
+        <div class="rs-stat">
+            <div class="rs-stat-icon si-green">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <div>
+                <div class="rs-stat-label">Promedio general</div>
+                <div class="rs-stat-val" style="color:#059669;">
+                    ⭐ 5.0
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Tabla ── -->
+    <div class="rs-table-card">
+        <div class="rs-table-head">
+            <span class="rs-table-head-title">
+                <i class="bi bi-chat-square-text"></i>
+                Historial de Calificaciones
+            </span>
+            <span class="rs-count-badge">{{ resenas|length }} registros</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="rs-table">
+                <thead>
+                    <tr>
+                        <th>Fecha y Hora</th>
+                        <th>Empleado</th>
+                        <th>Puntuación</th>
+                        <th>Comentario del Cliente</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in resenas %}
+                    <tr>
+                        <td>
+                            <div class="td-fecha-r">
+                                <i class="bi bi-calendar3 me-1"></i>
+                                {{ r.fecha|date:"d/m/Y" }}
+                            </div>
+                            <div class="td-fecha-r" style="margin-top:2px;">
+                                <i class="bi bi-clock me-1"></i>
+                                {{ r.fecha|date:"H:i" }}
+                            </div>
+                        </td>
+
+                        <td>
+                            <div class="td-empleado">
+                                <div class="td-empleado-avatar">
+                                    {{ r.empleado.get_full_name|default:r.empleado.username|slice:":2"|upper }}
+                                </div>
+                                <span class="td-empleado-name">
+                                    {{ r.empleado.get_full_name|default:r.empleado.username }}
+                                </span>
+                            </div>
+                        </td>
+
+                        <td>
+                            <div class="td-stars">
+                                <span class="td-stars-icons">
+                                    {% if r.puntuacion == 5 %}⭐⭐⭐⭐⭐
+                                    {% elif r.puntuacion == 4 %}⭐⭐⭐⭐
+                                    {% elif r.puntuacion == 3 %}⭐⭐⭐
+                                    {% elif r.puntuacion == 2 %}⭐⭐
+                                    {% else %}⭐{% endif %}
+                                </span>
+                                <span class="td-stars-num">{{ r.puntuacion }}/5</span>
+                            </div>
+                            <div class="td-stars-bar">
+                                <div class="td-bar-track">
+                                    <div class="td-bar-fill"
+                                        style="width:{% widthratio r.puntuacion 5 100 %}%;"></div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            {% if r.comentario %}
+                                <span class="td-comentario">"{{ r.comentario }}"</span>
+                            {% else %}
+                                <span class="td-sin-comentario">Sin comentarios</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="rs-empty">
+                            <i class="bi bi-chat-square-dots"></i>
+                            Aún no se han recibido calificaciones de clientes.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+{% endblock %}

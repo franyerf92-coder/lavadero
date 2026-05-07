@@ -1,0 +1,135 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ticket_{{ orden.placa|upper }}</title>
+    <style>
+        /* Ajustes específicos para impresión térmica */
+        body { 
+            font-family: 'Courier New', Courier, monospace; 
+            width: 260px; /* Optimizado para 80mm */
+            margin: 0 auto; 
+            padding: 5px; 
+            color: #000; 
+            background-color: #fff;
+            font-size: 13px;
+        }
+        .text-center { text-align: center; }
+        .bold { font-weight: bold; }
+        .header h2 { margin: 5px 0; font-size: 20px; letter-spacing: 1px; }
+        .divider { border-top: 1px dashed #000; margin: 10px 0; }
+        .info-row { margin: 5px 0; line-height: 1.2; }
+        
+        .placa-box { 
+            font-size: 26px; 
+            border: 2px solid #000; 
+            display: inline-block; 
+            padding: 5px 20px; 
+            margin: 10px 0; 
+        }
+
+        .dano-alerta {
+            border: 1px solid #000;
+            padding: 8px;
+            font-size: 11px;
+            margin-top: 10px;
+            background-color: #f9f9f9;
+            text-align: left;
+        }
+
+        /* Estilos para botones (No se imprimen) */
+        @media print {
+            .no-print { display: none !important; }
+        }
+        
+        .btn-print {
+            background: #000;
+            color: #fff;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        
+        .btn-whatsapp {
+            background: #25D366;
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body onload="window.print();">
+
+    <div class="header text-center">
+        <img src="{% static 'logo.png' %}" alt="Logo" style="max-width: 150px; margin-bottom: 10px;">
+        <h2 class="bold">AQUATUS PRIME</h2>
+        <p class="info-row">NIT: 123.456.789-0<br>Cúcuta, Norte de Santander</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="text-center">
+        <span class="bold">ORDEN #{{ orden.id }}</span><br>
+        <span>Fecha: {{ orden.fecha_cita|date:"d/m/Y H:i" }}</span>
+    </div>
+
+    <div class="text-center">
+        <div class="placa-box bold">{{ orden.placa|upper }}</div>
+    </div>
+
+    <div class="info-row">
+        <span class="bold">CLIENTE:</span> {{ orden.nombre_cliente|default:"CLIENTE GENERAL"|upper }}<br>
+        <span class="bold">SERVICIO:</span> {{ orden.servicio.get_nombre_display|upper }}<br>
+        {% if orden.articulos_extra.all %}
+            <span class="bold">EXTRAS:</span> 
+            {% for art in orden.articulos_extra.all %}{{ art.nombre }}{% if not forloop.last %}, {% endif %}{% endfor %}
+        {% endif %}
+    </div>
+
+    {% if orden.observaciones %}
+    <div class="dano-alerta">
+        <span class="bold" style="text-decoration: underline;">REPORTE DE ESTADO PREVIO:</span><br>
+        {{ orden.observaciones }}
+    </div>
+    {% endif %}
+
+    <div class="divider"></div>
+
+    <div class="text-center">
+        <h2 class="bold" style="margin: 0;">TOTAL: ${{ orden.total }}</h2>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="text-center" style="font-size: 11px;">
+        <p class="bold">¡GRACIAS POR TU CONFIANZA!</p>
+        <p>Escanea el QR en recepción para seguir el estado de tu vehículo en tiempo real.</p>
+        <p style="font-size: 9px; margin-top: 15px;">Software by Monica Sandoval</p>
+    </div>
+
+    <div class="no-print text-center">
+        <button onclick="window.print();" class="btn-print">
+            <i class="bi bi-printer"></i> REIMPRIMIR TICKET
+        </button>
+
+        {% if orden.telefono_cliente %}
+        <a href="https://wa.me/57{{ orden.telefono_cliente }}?text={{ orden.generar_mensaje_whatsapp|urlencode }}" 
+           class="btn-whatsapp" target="_blank">
+            ENVIAR POR WHATSAPP
+        </a>
+        {% endif %}
+        
+        <a href="{% url 'caja' %}" style="display:block; margin-top:15px; color:#666; font-size:12px;">Regresar a Caja</a>
+    </div>
+
+</body>
+</html>

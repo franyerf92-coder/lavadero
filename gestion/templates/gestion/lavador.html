@@ -1,0 +1,518 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zona de Patio - Aquatus Prime</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #f0f4f8;
+            min-height: 100vh;
+        }
+
+        /* ── NAV USUARIO ── */
+        .lv-userbar {
+            background: #1a1a2e;
+            padding: 0 32px;
+            height: 50px;
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .lv-userbar-left { display: flex; align-items: center; gap: 10px; }
+
+        .lv-dot {
+            width: 8px; height: 8px; border-radius: 50%; background: #4ade80;
+            animation: pdot 2s infinite;
+        }
+
+        @keyframes pdot { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+        .lv-userbar-label { font-size: 13px; color: rgba(255,255,255,0.65); }
+        .lv-userbar-label strong { color: #fff; }
+        .lv-userbar-right { display: flex; gap: 8px; }
+
+        .lv-ubtn {
+            display: flex; align-items: center; gap: 6px;
+            background: rgba(255,255,255,0.08);
+            border: 0.5px solid rgba(255,255,255,0.15);
+            border-radius: 7px; padding: 6px 14px;
+            font-size: 12px; color: rgba(255,255,255,0.75);
+            cursor: pointer; font-family: inherit;
+            transition: background 0.15s; text-decoration: none;
+        }
+
+        .lv-ubtn:hover { background: rgba(255,255,255,0.14); color: rgba(255,255,255,0.9); }
+        .lv-ubtn-danger { background: rgba(220,38,38,0.15); border-color: rgba(220,38,38,0.3); color: #fca5a5; }
+        .lv-ubtn-danger:hover { background: rgba(220,38,38,0.25); color: #fca5a5; }
+
+        /* ── NAVBAR PATIO ── */
+        .lv-navbar {
+            background: #002d5a;
+            padding: 14px 32px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .lv-navbar-brand { font-size: 15px; font-weight: 800; color: #fff; letter-spacing: 0.5px; }
+        .lv-navbar-brand span { color: #74b8ff; }
+
+        .lv-navbar-logo {
+            width: 48px; height: 48px; background: rgba(255,255,255,0.1);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; overflow: hidden;
+        }
+
+        .lv-navbar-logo img { width: 38px; height: 38px; object-fit: contain; }
+
+        /* ── ALERT PROGRESO ── */
+        .lv-progress-alert {
+            margin: 20px 32px 0;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 12px;
+            padding: 14px 20px;
+            display: flex; align-items: center; gap: 12px;
+            font-size: 13px; color: #1e40af;
+        }
+
+        .lv-progress-alert i { font-size: 18px; color: #f59e0b; }
+        .lv-progress-badge {
+            background: #1a5fa8; color: #fff;
+            border-radius: 20px; padding: 2px 12px;
+            font-size: 13px; font-weight: 800;
+        }
+
+        /* ── SECCIÓN ESPERA ── */
+        .lv-section { padding: 24px 32px 0; }
+
+        .lv-section-title {
+            font-size: 16px; font-weight: 800; color: #0d1b2e;
+            display: flex; align-items: center; gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .lv-section-title i { color: #6b7c93; }
+
+        /* ── CARDS VEHÍCULOS ── */
+        .lv-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        @media (max-width: 900px) { .lv-cards-grid { grid-template-columns: repeat(2,1fr); } }
+        @media (max-width: 600px) { .lv-cards-grid { grid-template-columns: 1fr; } }
+
+        .lv-card {
+            background: #fff;
+            border: 1px solid #e8edf3;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: transform 0.18s, box-shadow 0.18s;
+        }
+
+        .lv-card:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,0,0,0.1); }
+
+        /* header de la card */
+        .lv-card-header {
+            padding: 22px 20px 18px;
+            text-align: center;
+            position: relative;
+        }
+
+        .lv-card-header-asignado { background: #1a5fa8; }
+        .lv-card-header-disponible { background: #475569; }
+
+        .lv-card-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px; padding: 3px 12px;
+            font-size: 10px; font-weight: 700; color: #fff;
+            letter-spacing: 0.5px; margin-bottom: 10px;
+        }
+
+        .lv-card-placa {
+            font-size: 2.2rem; font-weight: 900;
+            color: #fff; letter-spacing: 3px;
+            line-height: 1;
+        }
+
+        .lv-card-cliente {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(255,255,255,0.18);
+            border-radius: 20px; padding: 5px 14px;
+            font-size: 12px; color: #fff; margin-top: 10px;
+        }
+
+        /* body de la card */
+        .lv-card-body { padding: 18px 20px; }
+
+        .lv-card-hora {
+            display: flex; align-items: center; gap: 8px;
+            background: #fffbeb; border: 1px solid #fde68a;
+            border-radius: 8px; padding: 8px 12px;
+            font-size: 12px; font-weight: 700; color: #92400e;
+            margin-bottom: 14px;
+        }
+
+        .lv-card-hora i { font-size: 13px; }
+
+        .lv-servicio-label {
+            font-size: 10px; font-weight: 700; color: #6b7c93;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .lv-servicio-val {
+            font-size: 14px; font-weight: 800; color: #1a5fa8;
+            background: #eff6ff; border-radius: 8px;
+            padding: 8px 12px; margin-bottom: 14px;
+            text-transform: uppercase;
+        }
+
+        .lv-extras {
+            background: #f8fafc; border: 1px solid #f0f4f8;
+            border-radius: 8px; padding: 8px 12px;
+            margin-bottom: 14px;
+        }
+
+        .lv-extras-label {
+            font-size: 10px; font-weight: 700; color: #6b7c93;
+            text-transform: uppercase; margin-bottom: 5px;
+        }
+
+        .lv-extras-item { font-size: 12px; color: #374151; }
+
+        /* botones de la card */
+        .lv-card-footer { padding: 0 20px 18px; display: flex; flex-direction: column; gap: 8px; }
+
+        .lv-btn-dano {
+            display: flex; align-items: center; justify-content: center; gap: 7px;
+            background: #fffbeb; border: 1px solid #fde68a;
+            border-radius: 10px; padding: 10px;
+            font-size: 12px; font-weight: 700; color: #92400e;
+            cursor: pointer; font-family: inherit;
+            transition: background 0.15s;
+        }
+
+        .lv-btn-dano:hover { background: #fef3c7; }
+
+        .lv-btn-action {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            border: none; border-radius: 10px; padding: 12px;
+            font-size: 13px; font-weight: 700;
+            cursor: pointer; font-family: inherit;
+            transition: all 0.15s; text-decoration: none;
+        }
+
+        .lv-btn-tomar { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+        .lv-btn-tomar:hover { background: #bae6fd; color: #0369a1; }
+        .lv-btn-terminar { background: #059669; color: #fff; }
+        .lv-btn-terminar:hover { background: #047857; color: #fff; }
+
+        /* ── ESTADO VACÍO ── */
+        .lv-empty {
+            text-align: center; padding: 60px 20px;
+            background: #fff; border: 1px solid #e8edf3;
+            border-radius: 16px;
+            grid-column: 1 / -1;
+        }
+
+        .lv-empty i { font-size: 3rem; color: #d1d5db; display: block; margin-bottom: 12px; }
+        .lv-empty p { font-size: 14px; color: #9ca3af; }
+
+        /* ── HISTORIAL ── */
+        .lv-history { padding: 24px 32px 48px; }
+
+        .lv-history-title {
+            font-size: 16px; font-weight: 800; color: #0d1b2e;
+            border-bottom: 2px solid #e8edf3;
+            padding-bottom: 12px; margin-bottom: 16px;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .lv-history-title i { color: #6b7c93; }
+
+        .lv-hist-table {
+            background: #fff; border: 1px solid #e8edf3;
+            border-radius: 14px; overflow: hidden;
+        }
+
+        .lv-table { width: 100%; border-collapse: collapse; }
+
+        .lv-table thead th {
+            background: #1a1a2e; color: rgba(255,255,255,0.6);
+            font-size: 10px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.8px;
+            padding: 12px 16px; text-align: left;
+        }
+
+        .lv-table thead th:first-child { padding-left: 24px; }
+
+        .lv-table tbody td {
+            padding: 13px 16px; border-bottom: 1px solid #f8fafc;
+            font-size: 13px; color: #374151; vertical-align: middle;
+        }
+
+        .lv-table tbody td:first-child { padding-left: 24px; color: #9ca3af; font-size: 12px; }
+        .lv-table tbody tr:last-child td { border-bottom: none; }
+        .lv-table tbody tr:hover td { background: #fafbfc; }
+
+        .lv-placa-badge {
+            display: inline-block; background: #1a1a2e; color: #fff;
+            font-size: 11px; font-weight: 800; padding: 3px 9px;
+            border-radius: 5px; letter-spacing: 0.8px;
+        }
+
+        .lv-badge-done {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: #f0fdf4; color: #059669;
+            border: 0.5px solid #86efac; border-radius: 20px;
+            padding: 4px 12px; font-size: 11px; font-weight: 700;
+        }
+
+        .lv-hist-empty {
+            text-align: center !important;
+            padding: 40px 16px !important;
+            color: #9ca3af; font-size: 13px;
+        }
+
+        /* ── MODAL DAÑO ── */
+        .modal-content { border: none; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+
+        .modal-head-warn {
+            background: #d97706; padding: 18px 24px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .modal-head-warn .modal-title { font-size: 15px; font-weight: 700; color: #fff; }
+        .modal-head-warn .btn-close { filter: brightness(0) invert(1); opacity: 0.85; }
+
+        .modal-body { padding: 28px 28px 12px; }
+        .modal-footer-warn { padding: 12px 28px 28px; border-top: none; background: #fff; display: flex; gap: 10px; }
+
+        .mfield-label {
+            display: block; font-size: 10px; font-weight: 700;
+            color: #6b7c93; text-transform: uppercase;
+            letter-spacing: 0.5px; margin-bottom: 7px;
+        }
+
+        .mfield-textarea {
+            width: 100%; background: #f5f7fa;
+            border: 1px solid #e8edf3; border-radius: 10px;
+            padding: 11px 14px; font-size: 13px; color: #0d1b2e;
+            outline: none; font-family: inherit; resize: vertical;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .mfield-textarea:focus {
+            border-color: #d97706;
+            box-shadow: 0 0 0 3px rgba(217,119,6,0.1);
+        }
+
+        .btn-cancel-m {
+            flex: 1; background: #f5f7fa; border: 0.5px solid #e8edf3;
+            border-radius: 9px; padding: 11px; font-size: 13px;
+            font-weight: 600; cursor: pointer; color: #6b7c93; font-family: inherit;
+        }
+
+        .btn-warn-m {
+            flex: 2; background: #d97706; color: #fff;
+            border: none; border-radius: 9px; padding: 11px;
+            font-size: 13px; font-weight: 700;
+            cursor: pointer; font-family: inherit; transition: background 0.15s;
+        }
+
+        .btn-warn-m:hover { background: #b45309; }
+    </style>
+</head>
+<body>
+
+    <!-- ── Nav usuario ── -->
+    <div class="lv-userbar">
+        <div class="lv-userbar-left">
+            <div class="lv-dot"></div>
+            <span class="lv-userbar-label">
+                <i class="bi bi-person-badge me-1"></i>
+                Lavador: <strong>{{ user.username|upper }}</strong>
+            </span>
+        </div>
+        <div class="lv-userbar-right">
+            <a href="{% url 'home' %}" class="lv-ubtn">
+                <i class="bi bi-house"></i> Inicio
+            </a>
+            <form action="{% url 'logout' %}" method="post" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="lv-ubtn lv-ubtn-danger">
+                    <i class="bi bi-box-arrow-right"></i> Salir
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ── Navbar patio ── -->
+    <div class="lv-navbar">
+        <span class="lv-navbar-brand">AQUATUS PRIME — <span>PATIO</span></span>
+        <div class="lv-navbar-logo">
+            <img src="{% static 'logo.png' %}" alt="Logo">
+        </div>
+    </div>
+
+    <!-- ── Alert progreso ── -->
+    <div class="lv-progress-alert">
+        <i class="bi bi-star-fill"></i>
+        <span>¡Buen trabajo! Hoy has completado
+            <span class="lv-progress-badge">{{ ordenes_listas_hoy }}</span>
+            servicios.
+        </span>
+    </div>
+
+    <!-- ── Vehículos en espera ── -->
+    <div class="lv-section">
+        <div class="lv-section-title">
+            <i class="bi bi-list-task"></i>
+            Vehículos en Espera
+        </div>
+
+        <div class="lv-cards-grid">
+            {% for orden in ordenes %}
+
+            <div class="lv-card">
+                <div class="lv-card-header {% if orden.operario %}lv-card-header-asignado{% else %}lv-card-header-disponible{% endif %}">
+                    <div class="lv-card-badge">
+                        {% if orden.operario %}ASIGNADO A TI{% else %}DISPONIBLE{% endif %}
+                    </div>
+                    <div class="lv-card-placa">{{ orden.placa|upper }}</div>
+                    <div class="lv-card-cliente">
+                        <i class="bi bi-person-fill" style="font-size:12px;"></i>
+                        {{ orden.nombre_cliente|default:"Cliente General" }}
+                    </div>
+                </div>
+
+                <div class="lv-card-body">
+                    <div class="lv-card-hora">
+                        <i class="bi bi-clock-fill"></i>
+                        {{ orden.fecha_cita|date:"d M - H:i" }}
+                    </div>
+
+                    <div class="lv-servicio-label">Tipo de servicio</div>
+                    <div class="lv-servicio-val">{{ orden.servicio.nombre }}</div>
+
+                    {% if orden.articulos_extra.all %}
+                    <div class="lv-extras">
+                        <div class="lv-extras-label">Extras incluidos</div>
+                        {% for art in orden.articulos_extra.all %}
+                            <div class="lv-extras-item">
+                                <i class="bi bi-dot"></i> {{ art.nombre }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="lv-card-footer">
+                    <button class="lv-btn-dano"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalDano{{ orden.id }}">
+                        <i class="bi bi-camera-fill"></i>
+                        Reportar Daño Previo
+                    </button>
+
+                    <a href="{% url 'marcar_listo' orden.id %}"
+                       class="lv-btn-action {% if orden.operario %}lv-btn-terminar{% else %}lv-btn-tomar{% endif %}">
+                        <i class="bi bi-{% if orden.operario %}check-circle-fill{% else %}hand-index-thumb-fill{% endif %}"></i>
+                        {% if orden.operario %}Marcar como Terminado{% else %}Tomar este Servicio{% endif %}
+                    </a>
+                </div>
+            </div>
+
+            <!-- Modal daño -->
+            <div class="modal fade" id="modalDano{{ orden.id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-head-warn">
+                            <h5 class="modal-title">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                Reportar Daño: {{ orden.placa|upper }}
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <form method="POST" action="{% url 'reportar_dano' orden.id %}">
+                            {% csrf_token %}
+                            <div class="modal-body">
+                                <label class="mfield-label">Describe el estado actual o daño</label>
+                                <textarea name="observaciones" class="mfield-textarea" rows="3"
+                                    placeholder="Ej: Rayón en puerta, vidrio astillado..." required>{{ orden.observaciones }}</textarea>
+                            </div>
+                            <div class="modal-footer-warn">
+                                <button type="button" class="btn-cancel-m" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" class="btn-warn-m">
+                                    <i class="bi bi-save me-1"></i> Guardar Reporte
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            {% empty %}
+            <div class="lv-empty">
+                <i class="bi bi-cup-hot"></i>
+                <p>¡No hay vehículos en espera por el momento!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ── Historial del día ── -->
+    <div class="lv-history">
+        <div class="lv-history-title">
+            <i class="bi bi-clock-history"></i>
+            Mis Servicios de Hoy
+        </div>
+        <div class="lv-hist-table">
+            <table class="lv-table">
+                <thead>
+                    <tr>
+                        <th>Hora</th>
+                        <th>Cliente</th>
+                        <th>Placa</th>
+                        <th>Servicio</th>
+                        <th style="text-align:center;">Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in mis_lavados_hoy %}
+                    <tr>
+                        <td>{{ h.fecha_listo|date:"H:i" }}</td>
+                        <td style="font-weight:600;">{{ h.nombre_cliente|default:"-" }}</td>
+                        <td><span class="lv-placa-badge">{{ h.placa|upper }}</span></td>
+                        <td style="font-size:12px;">{{ h.servicio.nombre }}</td>
+                        <td style="text-align:center;">
+                            <span class="lv-badge-done">
+                                <i class="bi bi-check2-all"></i> Terminado
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="lv-hist-empty">
+                            <i class="bi bi-inbox" style="font-size:1.8rem;display:block;margin-bottom:8px;color:#d1d5db;"></i>
+                            Aún no has completado servicios hoy.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

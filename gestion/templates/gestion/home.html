@@ -1,0 +1,615 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aquatus Prime — Inicio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #f0f4f8;
+            min-height: 100vh;
+        }
+
+        /* ── NAV ── */
+        .hp-nav {
+            background: #ffffff;
+            border-bottom: 1px solid #e8edf3;
+            padding: 0 36px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+
+        .hp-nav-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+
+        .hp-nav-logo {
+            width: 38px;
+            height: 38px;
+            background: #002d5a;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .hp-nav-logo img { width: 30px; height: 30px; object-fit: contain; }
+
+        .hp-nav-name { font-size: 16px; font-weight: 700; color: #0d1b2e; }
+        .hp-nav-name span { color: #1a5fa8; }
+
+        .hp-nav-right { display: flex; align-items: center; gap: 10px; }
+
+        .hp-nav-user {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f5f7fa;
+            border: 1px solid #e8edf3;
+            border-radius: 20px;
+            padding: 5px 14px 5px 6px;
+        }
+
+        .hp-nav-avatar {
+            width: 28px;
+            height: 28px;
+            background: #002d5a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .hp-nav-uname { font-size: 12px; color: #4a5568; font-weight: 600; }
+
+        .hp-nav-logout-btn {
+            background: none;
+            border: 1px solid #e8edf3;
+            border-radius: 8px;
+            padding: 6px 14px;
+            font-size: 12px;
+            color: #6b7c93;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: inherit;
+        }
+
+        .hp-nav-logout-btn:hover {
+            background: #fef2f2;
+            border-color: #fca5a5;
+            color: #991b1b;
+        }
+
+        /* ── ALERTS ── */
+        .alert-container {
+            position: fixed;
+            top: 74px;
+            right: 20px;
+            z-index: 1060;
+            min-width: 320px;
+        }
+
+        /* ── HERO ── */
+        .hp-hero {
+            background-color: #002d5a;
+            padding: 56px 36px 52px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hp-hero::before {
+            content: '';
+            position: absolute;
+            top: -70px; right: -70px;
+            width: 240px; height: 240px;
+            border-radius: 50%;
+            background: rgba(26,95,168,0.22);
+        }
+
+        .hp-hero::after {
+            content: '';
+            position: absolute;
+            bottom: -90px; left: -50px;
+            width: 280px; height: 280px;
+            border-radius: 50%;
+            background: rgba(26,95,168,0.13);
+        }
+
+        .hp-hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(255,255,255,0.1);
+            border: 0.5px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 5px 16px;
+            font-size: 11px;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 18px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hp-hero-dot {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: #4ade80;
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .hp-hero-title {
+            font-size: 36px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hp-hero-title span { color: #74b8ff; }
+
+        .hp-hero-sub {
+            font-size: 14px;
+            color: rgba(255,255,255,0.5);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── MÓDULOS ── */
+        .hp-modules-wrap { padding: 36px 36px 20px; }
+
+        .hp-section-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #6b7c93;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 16px;
+        }
+
+        .hp-modules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+        @media (max-width: 900px) { .hp-modules { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 540px) { .hp-modules { grid-template-columns: 1fr; } }
+
+        .hp-module {
+            border-radius: 16px;
+            padding: 28px 22px 24px;
+            cursor: pointer;
+            border: none;
+            text-align: left;
+            text-decoration: none;
+            transition: transform 0.18s, box-shadow 0.18s;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hp-module:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 14px 36px rgba(0,0,0,0.16);
+            color: inherit;
+        }
+
+        .hp-module-icon {
+            width: 50px; height: 50px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hp-module-icon i { font-size: 22px; color: #fff; }
+
+        .hp-module-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .hp-module-desc {
+            font-size: 11px;
+            color: rgba(255,255,255,0.72);
+            line-height: 1.45;
+        }
+
+        .hp-module-arrow {
+            position: absolute;
+            top: 20px; right: 20px;
+            width: 26px; height: 26px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hp-module-arrow i { font-size: 11px; color: #fff; }
+
+        .m-cyan  { background-color: #0891b2; }
+        .m-amber { background-color: #d97706; }
+        .m-green { background-color: #059669; }
+        .m-blue  { background-color: #1a5fa8; }
+
+        /* ── STATS ── */
+        .hp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 20px 36px 36px; }
+
+        @media (max-width: 700px) { .hp-stats { grid-template-columns: 1fr; } }
+
+        .hp-stat {
+            background: #fff;
+            border: 1px solid #e8edf3;
+            border-radius: 14px;
+            padding: 20px 22px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .hp-stat-icon {
+            width: 46px; height: 46px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .hp-stat-icon i { font-size: 20px; }
+        .si-green { background: #f0fdf4; } .si-green i { color: #059669; }
+        .si-blue  { background: #eff6ff; } .si-blue  i { color: #1a5fa8; }
+        .si-amber { background: #fffbeb; } .si-amber i { color: #d97706; }
+
+        .hp-stat-label {
+            font-size: 11px;
+            color: #6b7c93;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 3px;
+        }
+
+        .hp-stat-val { font-size: 24px; font-weight: 800; color: #0d1b2e; }
+
+        /* ── MODAL ── */
+        .modal-content { border: none; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+
+        .modal-header-custom {
+            background: #1a5fa8;
+            padding: 18px 24px;
+            border-bottom: none;
+        }
+
+        .modal-header-custom .modal-title { font-size: 15px; font-weight: 700; color: #fff; }
+        .modal-header-custom .btn-close { filter: brightness(0) invert(1); opacity: 0.8; }
+
+        .modal-body { padding: 28px 28px 12px; }
+        .modal-footer-custom { padding: 0 28px 28px; border-top: none; background: #fff; }
+
+        .mfield-label {
+            display: block;
+            font-size: 10px;
+            font-weight: 700;
+            color: #6b7c93;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 7px;
+        }
+
+        .mfield-input {
+            width: 100%;
+            background: #f5f7fa;
+            border: 1px solid #e8edf3;
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-size: 13px;
+            color: #0d1b2e;
+            outline: none;
+            font-family: inherit;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .mfield-input:focus {
+            border-color: #1a5fa8;
+            box-shadow: 0 0 0 3px rgba(26,95,168,0.1);
+        }
+
+        .btn-submit-modal {
+            width: 100%;
+            background: #1a5fa8;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-submit-modal:hover { background: #002d5a; }
+
+        /* ── FOOTER ── */
+        .hp-footer {
+            text-align: center;
+            padding: 8px 36px 36px;
+        }
+
+        .hp-footer-license {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #eef5ff;
+            border-radius: 20px;
+            padding: 8px 20px;
+            font-size: 11px;
+            color: #1a5fa8;
+            font-weight: 700;
+        }
+
+        .hp-footer-copy {
+            font-size: 10px;
+            color: #b0bec5;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── Alertas flotantes ── -->
+    <div class="alert-container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow" role="alert" style="border-radius:12px; font-size:13px;">
+                    <i class="bi {% if message.tags == 'error' %}bi-exclamation-octagon-fill{% else %}bi-check-circle-fill{% endif %} me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- ── Navbar ── -->
+    <nav class="hp-nav">
+        <a href="{% url 'home' %}" class="hp-nav-brand">
+            <div class="hp-nav-logo">
+                <img src="{% static 'logo.png' %}" alt="Logo Aquatus Prime">
+            </div>
+            <span class="hp-nav-name">Aquatus <span>Prime</span></span>
+        </a>
+        <div class="hp-nav-right">
+            {% if user.is_authenticated %}
+                <div class="hp-nav-user">
+                    <div class="hp-nav-avatar">
+                        {{ user.username|slice:":2"|upper }}
+                    </div>
+                    <span class="hp-nav-uname">{{ user.first_name|default:user.username }}</span>
+                </div>
+                <form action="{% url 'logout' %}" method="post" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="hp-nav-logout-btn">
+                        <i class="bi bi-box-arrow-right me-1"></i> Cerrar sesión
+                    </button>
+                </form>
+            {% else %}
+                <a href="/accounts/login/" class="hp-nav-logout-btn" style="text-decoration:none;">
+                    <i class="bi bi-person me-1"></i> Acceso personal
+                </a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- ── Hero ── -->
+    <div class="hp-hero">
+        <div class="hp-hero-badge">
+            <div class="hp-hero-dot"></div>
+            Sistema operativo
+        </div>
+        <div class="hp-hero-title">
+            Bienvenido a <span>Aquatus Prime</span>
+        </div>
+        <div class="hp-hero-sub">Selecciona un módulo para comenzar tu jornada</div>
+    </div>
+
+    <!-- ── Módulos ── -->
+    <div class="hp-modules-wrap">
+        <div class="hp-section-label">Módulos del sistema</div>
+        <div class="hp-modules">
+
+            <button class="hp-module m-cyan" data-bs-toggle="modal" data-bs-target="#modalNuevoIngreso">
+                <div class="hp-module-icon"><i class="bi bi-car-front-fill"></i></div>
+                <div class="hp-module-title">Solicitar Lavado</div>
+                <div class="hp-module-desc">Registra un nuevo vehículo al sistema</div>
+                <div class="hp-module-arrow"><i class="bi bi-arrow-up-right"></i></div>
+            </button>
+
+            {% if user.is_authenticated and user.is_superuser %}
+            <a href="/admin/" class="hp-module m-amber">
+                <div class="hp-module-icon"><i class="bi bi-shield-lock-fill"></i></div>
+                <div class="hp-module-title">Administración</div>
+                <div class="hp-module-desc">Panel de gestión y configuración</div>
+                <div class="hp-module-arrow"><i class="bi bi-arrow-up-right"></i></div>
+            </a>
+            {% endif %}
+
+            {% if user.is_authenticated %}
+                {% if user.is_superuser or user.groups.all.0.name == 'Cajeros' %}
+                <a href="{% url 'caja' %}" class="hp-module m-green">
+                    <div class="hp-module-icon"><i class="bi bi-cash-stack"></i></div>
+                    <div class="hp-module-title">Panel de Caja</div>
+                    <div class="hp-module-desc">Ingresos, cobros y facturación</div>
+                    <div class="hp-module-arrow"><i class="bi bi-arrow-up-right"></i></div>
+                </a>
+                {% endif %}
+
+                {% if user.is_superuser or user.groups.all.0.name == 'Lavadores' %}
+                <a href="{% url 'panel_lavador' %}" class="hp-module m-blue">
+                    <div class="hp-module-icon"><i class="bi bi-droplet-fill"></i></div>
+                    <div class="hp-module-title">Zona de Patio</div>
+                    <div class="hp-module-desc">Vista operativa de lavadores</div>
+                    <div class="hp-module-arrow"><i class="bi bi-arrow-up-right"></i></div>
+                </a>
+                {% endif %}
+            {% endif %}
+            {% if user.is_authenticated and user.is_superuser %}
+            <a href="{% url 'lista_empleados' %}" class="hp-module" style="background-color: #6610f2;">
+                <div class="hp-module-icon"><i class="bi bi-people-fill"></i></div>
+                <div class="hp-module-title">Gestión Humana</div>
+                <div class="hp-module-desc">Hojas de vida, fotos y documentos</div>
+                <div class="hp-module-arrow"><i class="bi bi-arrow-up-right"></i></div>
+            </a>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- ── Stats rápidas ── -->
+    <div class="hp-stats">
+        <div class="hp-stat">
+            <div class="hp-stat-icon si-green"><i class="bi bi-cash-stack"></i></div>
+            <div>
+                <div class="hp-stat-label">Recaudado hoy</div>
+                <div class="hp-stat-val">$ {{ total_hoy|default:"0" }}</div>
+            </div>
+        </div>
+        <div class="hp-stat">
+            <div class="hp-stat-icon si-blue"><i class="bi bi-car-front"></i></div>
+            <div>
+                <div class="hp-stat-label">Servicios hoy</div>
+                <div class="hp-stat-val">{{ servicios_hoy|default:"0" }}</div>
+            </div>
+        </div>
+        <div class="hp-stat">
+            <div class="hp-stat-icon si-amber"><i class="bi bi-people-fill"></i></div>
+            <div>
+                <div class="hp-stat-label">Lavadores activos</div>
+                <div class="hp-stat-val">{{ lavadores_activos|default:"0" }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Footer ── -->
+    <div class="hp-footer">
+        <div class="hp-footer-license">
+            <i class="bi bi-shield-check-fill"></i>
+            Licencia activa · EQUIPO 00SN40654
+        </div>
+        <div class="hp-footer-copy">
+            Aquatus Prime © 2026 · Desarrollado por Monica Sandoval · Ingeniería de Sistemas
+        </div>
+    </div>
+
+    <!-- ── Modal: Nuevo Ingreso ── -->
+    <div class="modal fade" id="modalNuevoIngreso" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+
+                <div class="modal-header-custom d-flex align-items-center justify-content-between">
+                    <h5 class="modal-title">
+                        <i class="bi bi-stars me-2"></i>Personaliza tu servicio
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="modal-body">
+
+                        <div class="mb-3">
+                            <label class="mfield-label">Nombre del cliente</label>
+                            <input type="text" name="nombre_cliente" class="mfield-input" placeholder="Ej: Juan Pérez">
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="mfield-label">Placa del vehículo</label>
+                                <input type="text" name="placa" class="mfield-input" placeholder="AAA000"
+                                    style="text-transform:uppercase; font-weight:700; letter-spacing:2px;" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="mfield-label">Tipo de lavado</label>
+                                <select name="servicio" class="mfield-input" required>
+                                    <option value="" selected disabled>Selecciona...</option>
+                                    {% for s in servicios %}
+                                        <option value="{{ s.id }}">{{ s.nombre }} — ${{ s.precio }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="mfield-label">Programar cita <span style="font-weight:400;text-transform:none;">(Opcional)</span></label>
+                            <input type="datetime-local" name="fecha_cita" class="mfield-input">
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="mfield-label">Adicionales</label>
+                                <select name="articulos" class="mfield-input">
+                                    <option value="">Ninguno</option>
+                                    {% for art in articulos %}
+                                        <option value="{{ art.id }}">{{ art.nombre }} (+${{ art.precio }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="mfield-label">Lavador preferido</label>
+                                <select name="lavador_asignado" class="mfield-input">
+                                    <option value="">Cualquiera disponible</option>
+                                    {% for l in lavadores %}
+                                        <option value="{{ l.id }}">{{ l.username }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-0">
+                            <label class="mfield-label">WhatsApp de contacto</label>
+                            <input type="text" name="telefono" class="mfield-input" placeholder="310 000 0000">
+                        </div>
+
+                    </div>
+                    <div class="modal-footer-custom pt-3">
+                        <button type="submit" name="crear_orden" class="btn-submit-modal">
+                            <i class="bi bi-check-circle-fill"></i>
+                            Confirmar pedido
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

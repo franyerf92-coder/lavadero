@@ -1,0 +1,483 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aquatus POS Pro - Terminal de Venta</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --pos-bg: #222;
+            --pos-panel: #1a1a1a;
+            --pos-orange: #f39c12;
+            --pos-blue: #2980b9;
+            --pos-green: #27ae60;
+            --pos-red: #c0392b;
+            --pos-text: #ffffff;
+        }
+
+        body { 
+            background-color: var(--pos-bg); 
+            color: var(--pos-text); 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh; 
+            margin: 0; 
+            overflow: hidden; 
+        }
+
+        .pos-container {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            height: 100vh;
+        }
+
+        .receipt-section {
+            background-color: #fff;
+            color: #333;
+            margin: 15px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .receipt-header { padding: 15px; border-bottom: 2px dashed #333; text-align: center; }
+        
+        .placa-box-ticket { 
+            font-size: 26px; 
+            font-weight: bold;
+            border: 2px solid #000; 
+            display: inline-block; 
+            padding: 5px 20px; 
+            margin: 10px 0; 
+            color: #000;
+        }
+
+        .receipt-body { flex-grow: 1; padding: 15px; overflow-y: auto; color: #000; }
+        .receipt-footer { background: #f9f9f9; padding: 20px; border-top: 2px dashed #333; border-radius: 0 0 8px 8px; color: #000; }
+
+        .fila-orden-pendiente:hover { background-color: #f1f1f1; cursor: pointer; }
+        .fila-orden-pendiente.seleccionada { background-color: #d4edda !important; }
+
+        /* Indicador de nueva orden */
+        .nueva-orden-badge {
+            display: inline-block;
+            background: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            width: 10px; height: 10px;
+            animation: parpadeo 1s infinite;
+        }
+        @keyframes parpadeo { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+        .interface-section { padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+
+        .payment-methods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .btn-pay-mode { 
+            border: none; padding: 18px 5px; font-weight: bold; color: white; 
+            border-radius: 6px; text-transform: uppercase; font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .mode-cash { background: var(--pos-green); }
+        .mode-nequi { background: #ff9f43; }
+        .mode-davi { background: #ee5253; }
+        .mode-bold { background: #ff3b00; }
+        .btn-pay-mode.active { outline: 4px solid white; outline-offset: -6px; }
+
+        .main-controls {
+            display: grid;
+            grid-template-columns: 200px 1fr 200px;
+            gap: 12px;
+            flex-grow: 1;
+        }
+
+        .column-actions { display: flex; flex-direction: column; gap: 8px; }
+        .btn-side { 
+            flex: 1; border: none; color: white; font-weight: bold; 
+            border-radius: 6px; font-size: 0.9rem; text-transform: uppercase;
+            display: flex; align-items: center; justify-content: center;
+            text-decoration: none; text-align: center; cursor: pointer;
+        }
+        .btn-side:hover { opacity: 0.9; color: white; }
+
+        .display-screen {
+            background: #000; color: #00ff00; font-size: 3rem;
+            text-align: right; padding: 15px; border-radius: 6px;
+            border: 2px solid #444; font-family: monospace; height: 80px;
+            display: flex; align-items: center; justify-content: flex-end;
+        }
+
+        .quick-cash { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .btn-quick { background: #444; color: white; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+
+        .numpad-grid { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            grid-template-rows: repeat(5, 1fr);
+            gap: 10px; 
+            flex-grow: 1;
+        }
+
+        .btn-n {
+            background: #eee; color: #111; border: 1px solid #ccc;
+            font-size: 1.8rem; font-weight: bold; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+        }
+        
+        .btn-danger-pos { background: var(--pos-red); color: white; border: none; }
+        .btn-primary-pos { background: var(--pos-blue); color: white; border: none; grid-column: span 2; font-size: 1.5rem; }
+
+        /* Toast notificación nueva orden */
+        .toast-nueva-orden {
+            position: fixed;
+            top: 20px; right: 20px;
+            background: #27ae60; color: white;
+            padding: 14px 22px; border-radius: 10px;
+            font-weight: bold; font-size: 1rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            z-index: 9999;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn { from{transform:translateX(100%)} to{transform:translateX(0)} }
+    </style>
+</head>
+<body>
+
+<!-- Toast de nueva orden -->
+<div class="toast-nueva-orden" id="toast-nueva">
+    🚗 ¡Nueva orden del QR!
+</div>
+
+<div class="pos-container">
+    <!-- TICKET / RECIBO -->
+    <div class="receipt-section">
+        <div class="receipt-header">
+            <h4 class="mb-0 fw-bold">AQUATUS PRIME</h4>
+            <div class="small">NIT: 123.456.789-0<br>Cúcuta, Norte de Santander</div>
+            <div class="text-center mt-2">
+                <div class="placa-box-ticket" id="lbl-placa">---</div>
+            </div>
+            <div class="d-flex justify-content-between mt-2 small">
+                <span>RECIBO: #AUTO</span>
+                <span id="fecha-actual"></span>
+            </div>
+        </div>
+
+        <div class="receipt-body">
+            <table class="table table-sm table-borderless">
+                <thead>
+                    <tr class="border-bottom border-dark">
+                        <th>CANT. SERVICIO</th>
+                        <th class="text-end">TOTAL</th>
+                    </tr>
+                </thead>
+                <tbody id="lista-items">
+                    <tr id="fila-vacia">
+                        <td colspan="2" class="text-center text-muted py-4">No hay servicios pendientes</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="receipt-footer">
+            <div class="d-flex justify-content-between mb-1">
+                <span class="fw-bold">SUBTOTAL:</span>
+                <span id="txt-subtotal">$ 0</span>
+            </div>
+            <div class="d-flex justify-content-between h3 fw-bold border-top border-dark pt-2">
+                <span>TOTAL:</span>
+                <span id="txt-total">0</span>
+            </div>
+            <div class="mt-2 text-center small border-top pt-2">
+                <p class="m-0 fw-bold">¡GRACIAS POR TU CONFIANZA!</p>
+                <div id="cajon-msg" class="text-danger fw-bold">CAJÓN CERRADO</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANEL DE CONTROL -->
+    <div class="interface-section">
+        <div class="payment-methods">
+            <button class="btn-pay-mode mode-cash active" onclick="cambiarMetodo('efectivo', this)">Efectivo</button>
+            <button class="btn-pay-mode mode-nequi" onclick="cambiarMetodo('nequi', this)">Nequi</button>
+            <button class="btn-pay-mode mode-davi" onclick="cambiarMetodo('daviplata', this)">Daviplata</button>
+            <button class="btn-pay-mode mode-bold" onclick="cambiarMetodo('tarjeta', this)">Tarjeta Bold</button>
+        </div>
+
+        <div class="main-controls">
+            <!-- Columna izquierda -->
+            <div class="column-actions">
+                <button class="btn-side" style="background:var(--pos-green)" onclick="agregarServicioManual('LAVADO GRAL.', 25000)">Lavado Gral.</button>
+                <button class="btn-side" style="background:var(--pos-green)" onclick="agregarServicioManual('LAVADO MOTO', 15000)">Lavado Moto</button>
+                <button class="btn-side" style="background:var(--pos-green)" onclick="agregarServicioManual('POLICHADO', 80000)">Polichado</button>
+                <a href="{% url 'reporte_diario' %}" class="btn-side" style="background:#8e44ad">Reporte</a>
+                <button class="btn-side" style="background:#8e44ad" onclick="solicitarApertura()">Abrir Cajón</button>
+            </div>
+
+            <!-- Centro: pantalla + teclado numérico -->
+            <div class="numpad-wrapper" style="display: flex; flex-direction: column; gap: 10px; flex-grow: 1;">
+                <div class="display-screen" id="pantalla-dinero">0</div>
+                <div class="quick-cash">
+                    <button class="btn-quick" onclick="tecladoRapido(10000)">$10k</button>
+                    <button class="btn-quick" onclick="tecladoRapido(20000)">$20k</button>
+                    <button class="btn-quick" onclick="tecladoRapido(50000)">$50k</button>
+                    <button class="btn-quick" onclick="tecladoRapido(100000)">$100k</button>
+                </div>
+                <div class="numpad-grid">
+                    <button class="btn-n" onclick="presionarNum('1')">1</button>
+                    <button class="btn-n" onclick="presionarNum('2')">2</button>
+                    <button class="btn-n" onclick="presionarNum('3')">3</button>
+                    <button class="btn-n" onclick="presionarNum('4')">4</button>
+                    <button class="btn-n" onclick="presionarNum('5')">5</button>
+                    <button class="btn-n" onclick="presionarNum('6')">6</button>
+                    <button class="btn-n" onclick="presionarNum('7')">7</button>
+                    <button class="btn-n" onclick="presionarNum('8')">8</button>
+                    <button class="btn-n" onclick="presionarNum('9')">9</button>
+                    <button class="btn-n" onclick="presionarNum('0')">0</button>
+                    <button class="btn-n" onclick="presionarNum('00')">00</button>
+                    <button class="btn-n btn-danger-pos" onclick="borrarPantalla()">BORRAR</button>
+                    <button class="btn-n" onclick="presionarNum('.')">,</button>
+                    <button class="btn-n btn-primary-pos" onclick="procesarPago()">PAGAR</button>
+                </div>
+            </div>
+
+            <!-- Columna derecha -->
+            <div class="column-actions">
+                <a href="{% url 'dashboard' %}" class="btn-side" style="background:#34495e">Volver</a>
+                <button class="btn-side" style="background:var(--pos-green)" onclick="ingresarPlacaManual()">Cliente</button>
+                <button class="btn-side" style="background:var(--pos-green)">Gastos</button>
+                <button class="btn-side" style="background:var(--pos-red)" onclick="anularTodo()">Anular</button>
+                <a href="{% url 'descargar_reporte_excel' %}" class="btn-side" style="background:var(--pos-blue)">Excel</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Formulario oculto para cobrar -->
+<form id="form-transaccion" method="POST" action="{% url 'guardar_venta' %}" style="display:none;">
+    {% csrf_token %}
+    <input type="hidden" name="placa" id="input-placa-final">
+    <input type="hidden" name="total" id="input-total-final">
+    <input type="hidden" name="metodo_pago" id="input-metodo-final">
+</form>
+
+<script>
+    // ─── ESTADO DEL POS ───────────────────────────────────────────────
+    let totalAcumulado = 0;
+    let stringDinero   = "";
+    let metodoActual   = "efectivo";
+    let filaSeleccionada = null;
+    let ordenSeleccionadaId = null;   // ID de la orden BD seleccionada
+    let ordenesConocidas = new Set(); // IDs de órdenes ya mostradas en pantalla
+
+    // ─── POLLING: detectar nuevas órdenes del QR cada 4 segundos ──────
+    function cargarOrdenesPendientes() {
+        fetch("{% url 'caja' %}?solo_ordenes=1", {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(r => r.json())
+        .then(data => {
+            const tabla = document.getElementById('lista-items');
+            let hayNuevas = false;
+
+            data.ordenes.forEach(orden => {
+                if (!ordenesConocidas.has(orden.id)) {
+                    // Es una orden nueva — agregarla a la tabla
+                    ordenesConocidas.add(orden.id);
+                    hayNuevas = true;
+
+                    // Quitar el mensaje "No hay servicios"
+                    const filaVacia = document.getElementById('fila-vacia');
+                    if (filaVacia) filaVacia.remove();
+
+                    const tr = document.createElement('tr');
+                    tr.className = 'fila-orden-pendiente';
+                    tr.style.cursor = 'pointer';
+                    tr.dataset.placa   = orden.placa;
+                    tr.dataset.total   = orden.total;
+                    tr.dataset.ordenId = orden.id;
+                    tr.innerHTML = `
+                        <td class="py-1">
+                            <strong>${orden.placa}</strong><br>
+                            <small>${orden.servicio}</small><br>
+                            <small class="text-muted">${orden.cliente || ''}</small>
+                        </td>
+                        <td class="text-end py-1">$${Number(orden.total).toLocaleString('es-CO')}</td>`;
+                    tr.addEventListener('click', () => seleccionarOrden(tr));
+                    tabla.appendChild(tr);
+                }
+            });
+
+            if (hayNuevas) mostrarToast();
+        })
+        .catch(() => {}); // Silenciar errores de red silenciosamente
+    }
+
+    // Iniciar polling
+    setInterval(cargarOrdenesPendientes, 4000);
+    cargarOrdenesPendientes(); // Primera carga inmediata
+
+    // ─── TOAST DE NUEVA ORDEN ─────────────────────────────────────────
+    function mostrarToast() {
+        const toast = document.getElementById('toast-nueva');
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 3000);
+    }
+
+    // ─── SELECCIONAR ORDEN DEL TICKET ─────────────────────────────────
+    function seleccionarOrden(elemento) {
+        if (filaSeleccionada) filaSeleccionada.classList.remove('seleccionada');
+        filaSeleccionada = elemento;
+        elemento.classList.add('seleccionada');
+
+        const placa   = elemento.dataset.placa;
+        const total   = parseFloat(elemento.dataset.total.replace(',', '.')) || 0;
+        ordenSeleccionadaId = elemento.dataset.ordenId || null;
+
+        stringDinero   = "";
+        totalAcumulado = total;
+
+        document.getElementById('lbl-placa').innerText       = placa.toUpperCase();
+        document.getElementById('pantalla-dinero').innerText = total.toLocaleString('es-CO');
+        document.getElementById('input-placa-final').value   = placa.toUpperCase();
+        document.getElementById('input-total-final').value   = total;
+
+        actualizarTotales();
+    }
+
+    // ─── TECLADO NUMÉRICO ─────────────────────────────────────────────
+    function presionarNum(val) {
+        stringDinero += val;
+        document.getElementById('pantalla-dinero').innerText = stringDinero;
+        totalAcumulado = parseFloat(stringDinero) || 0;
+        actualizarTotales();
+    }
+
+    function tecladoRapido(valor) {
+        totalAcumulado += valor;
+        stringDinero    = totalAcumulado.toString();
+        document.getElementById('pantalla-dinero').innerText = totalAcumulado.toLocaleString('es-CO');
+        actualizarTotales();
+    }
+
+    function actualizarTotales() {
+        const fmt = new Intl.NumberFormat('es-CO').format(totalAcumulado);
+        document.getElementById('txt-total').innerText    = fmt;
+        document.getElementById('txt-subtotal').innerText = '$ ' + fmt;
+    }
+
+    // ─── BORRAR / LIMPIAR ─────────────────────────────────────────────
+    function borrarPantalla() {
+        stringDinero   = "";
+        totalAcumulado = 0;
+        ordenSeleccionadaId = null;
+
+        document.getElementById('pantalla-dinero').innerText = "0";
+        document.getElementById('lbl-placa').innerText       = "---";
+        document.getElementById('input-placa-final').value   = "";
+        document.getElementById('input-total-final').value   = 0;
+
+        if (filaSeleccionada) {
+            filaSeleccionada.classList.remove('seleccionada');
+            filaSeleccionada = null;
+        }
+        actualizarTotales();
+    }
+
+    // ─── AGREGAR SERVICIO MANUAL (botones izquierda) ──────────────────
+    function agregarServicioManual(nombre, precio) {
+        // Si no hay placa, pedirla
+        if (document.getElementById('lbl-placa').innerText === "---") {
+            ingresarPlacaManual();
+            if (document.getElementById('lbl-placa').innerText === "---") return;
+        }
+        totalAcumulado += precio;
+        const tabla = document.getElementById('lista-items');
+        const filaVacia = document.getElementById('fila-vacia');
+        if (filaVacia) filaVacia.remove();
+        tabla.insertAdjacentHTML('beforeend',
+            `<tr><td class="py-1">1x ${nombre}</td><td class="text-end py-1">$${precio.toLocaleString('es-CO')}</td></tr>`);
+        document.getElementById('pantalla-dinero').innerText = totalAcumulado.toLocaleString('es-CO');
+        actualizarTotales();
+    }
+
+    function ingresarPlacaManual() {
+        const p = prompt("Ingrese la placa del vehículo:");
+        if (p && p.trim()) {
+            document.getElementById('lbl-placa').innerText     = p.trim().toUpperCase();
+            document.getElementById('input-placa-final').value = p.trim().toUpperCase();
+        }
+    }
+
+    // ─── MÉTODO DE PAGO ───────────────────────────────────────────────
+    function cambiarMetodo(metodo, elemento) {
+        metodoActual = metodo;
+        document.querySelectorAll('.btn-pay-mode').forEach(b => b.classList.remove('active'));
+        elemento.classList.add('active');
+    }
+
+    // ─── PAGAR ────────────────────────────────────────────────────────
+    function procesarPago() {
+        if (totalAcumulado <= 0) {
+            return alert("Seleccione una orden o ingrese un monto.");
+        }
+        if (document.getElementById('lbl-placa').innerText === "---") {
+            return alert("Seleccione o ingrese una placa.");
+        }
+
+        document.getElementById('input-placa-final').value  = document.getElementById('lbl-placa').innerText;
+        document.getElementById('input-total-final').value  = totalAcumulado;
+        document.getElementById('input-metodo-final').value = metodoActual;
+
+        document.getElementById('cajon-msg').innerText   = "ABIERTO";
+        document.getElementById('cajon-msg').className   = "text-success fw-bold";
+
+        // Quitar la fila de la tabla visualmente al cobrar
+        if (filaSeleccionada) {
+            const id = filaSeleccionada.dataset.ordenId;
+            if (id) ordenesConocidas.delete(parseInt(id));
+            filaSeleccionada.remove();
+            filaSeleccionada = null;
+            // Si no quedan filas, mostrar mensaje vacío
+            const tabla = document.getElementById('lista-items');
+            if (tabla.querySelectorAll('.fila-orden-pendiente').length === 0) {
+                tabla.innerHTML = '<tr id="fila-vacia"><td colspan="2" class="text-center text-muted py-4">No hay servicios pendientes</td></tr>';
+            }
+        }
+
+        document.getElementById('form-transaccion').submit();
+    }
+
+    // ─── ANULAR ───────────────────────────────────────────────────────
+    function anularTodo() {
+        if (confirm("¿Anular la transacción actual?")) borrarPantalla();
+    }
+
+    function solicitarApertura() {
+        document.getElementById('cajon-msg').innerText = "ABIERTO";
+        document.getElementById('cajon-msg').className = "text-success fw-bold";
+    }
+
+    // ─── FECHA Y TECLADO FÍSICO ───────────────────────────────────────
+    document.getElementById('fecha-actual').innerText = new Date().toLocaleDateString('es-CO');
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key >= '0' && e.key <= '9') presionarNum(e.key);
+        if (e.key === ',' || e.key === '.') presionarNum('.');
+        if (e.key === 'Enter') { e.preventDefault(); procesarPago(); }
+        if (e.key === 'Backspace') {
+            stringDinero = stringDinero.slice(0, -1);
+            document.getElementById('pantalla-dinero').innerText = stringDinero || "0";
+            totalAcumulado = parseFloat(stringDinero) || 0;
+            actualizarTotales();
+        }
+        if (e.key === 'Escape') borrarPantalla();
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+from gestion.models import LicenciaSoftware
+from django.utils import timezone
+import datetime
+
+# --- CONFIGURACIÓN ---
+meses_a_sumar = 5  # <--- Aquí cambias los meses que quieras dar
+# ---------------------
+
+vencimiento = timezone.now() + datetime.timedelta(days=meses_a_sumar * 30)
+lic = LicenciaSoftware.objects.first()
+
+if lic:
+    lic.fecha_vencimiento = vencimiento
+    lic.activa = True
+    lic.save()
+    print(f"✅ Licencia renovada hasta: {lic.fecha_vencimiento}")
+else:
+    print("❌ No se encontró una licencia previa. Crea una primero.")

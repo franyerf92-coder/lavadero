@@ -1,0 +1,21 @@
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Elige tu Plan de Aquatus Prime</h2>
+    <div class="row justify-content-center">
+        {% for id, info in planes.items %}
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3>{{ info.nombre }}</h3>
+                </div>
+                <div class="card-body text-center">
+                    <h4 class="card-title text-success">${{ info.precio }} COP</h4>
+                    <p class="card-text">Acceso total por {{ info.dias }} días</p>
+                    <a href="{% url 'iniciar_pago_licencia' id %}" class="btn btn-outline-primary btn-lg">
+                        Seleccionar Plan
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>

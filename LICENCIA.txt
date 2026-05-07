@@ -1,0 +1,14 @@
+LICENCIA DE SOFTWARE - AQUATUS PRIME
+
+Desarrolladores: Emmanuel perez Ortiz, franyer
+Uso Autorizado: Este software se entrega bajo licencia de uso exclusivo para el equipo con Serial ID: 00SN40654.
+
+TÉRMINOS:
+
+El software es propiedad intelectual única de la desarrolladores.
+
+Queda prohibida la copia, redistribución o ingeniería inversa del código fuente.
+
+El incumplimiento de estos términos anula la garantía y el soporte técnico del sistema.
+
+La base de datos y la lógica de negocio no pueden ser extraídas para otros fines comerciales sin consentimiento previo.

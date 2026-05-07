@@ -1,0 +1,308 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Acceso Administrativo - Aquatus Prime{% endblock %}
+
+{% block extra_css %}
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        background-color: #f0f4f8;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+    }
+
+    /* Ocultar el navbar del base.html en la página de login */
+    nav.navbar { display: none !important; }
+
+    .login-wrapper {
+        display: flex;
+        width: 860px;
+        max-width: 100%;
+        min-height: 560px;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 45, 90, 0.15);
+    }
+
+    /* ── Panel izquierdo azul ── */
+    .login-left {
+        width: 46%;
+        background-color: #002d5a;
+        padding: 44px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .ll-brand { display: flex; align-items: center; gap: 12px; }
+
+    .ll-logo-box {
+        width: 42px; height: 42px;
+        background-color: #1a5fa8;
+        border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        overflow: hidden;
+    }
+
+    .ll-logo-box img { width: 36px; height: 36px; object-fit: contain; }
+
+    .ll-brand-name { font-size: 18px; font-weight: 600; color: #ffffff; }
+    .ll-brand-name span { color: #74b8ff; }
+
+    .ll-hero {
+        flex: 1;
+        display: flex; flex-direction: column;
+        justify-content: center; gap: 14px;
+        padding: 36px 0;
+    }
+
+    .ll-badge {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: rgba(255,255,255,0.1);
+        border: 0.5px solid rgba(255,255,255,0.2);
+        border-radius: 20px; padding: 5px 14px;
+        font-size: 11px; color: rgba(255,255,255,0.65);
+        width: fit-content;
+    }
+
+    .ll-title { font-size: 24px; font-weight: 700; color: #ffffff; line-height: 1.35; }
+    .ll-title span { color: #74b8ff; }
+
+    .ll-subtitle { font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.65; }
+
+    .ll-features { display: flex; flex-direction: column; gap: 9px; margin-top: 4px; }
+
+    .ll-feat { display: flex; align-items: center; gap: 10px; font-size: 12px; color: rgba(255,255,255,0.6); }
+
+    .ll-feat-dot { width: 6px; height: 6px; border-radius: 50%; background-color: #1a7aff; flex-shrink: 0; }
+
+    .ll-footer { font-size: 10px; color: rgba(255,255,255,0.22); line-height: 1.5; }
+
+    /* ── Panel derecho blanco ── */
+    .login-right {
+        flex: 1;
+        background-color: #ffffff;
+        padding: 50px 44px;
+        display: flex; flex-direction: column; justify-content: center;
+    }
+
+    .lr-title { font-size: 22px; font-weight: 700; color: #0d1b2e; margin-bottom: 4px; }
+    .lr-subtitle { font-size: 13px; color: #6b7c93; margin-bottom: 36px; }
+
+    .login-error-box {
+        display: flex; align-items: center; gap: 10px;
+        background: #fef2f2; border: 0.5px solid #fca5a5;
+        border-radius: 10px; padding: 11px 14px;
+        font-size: 12px; color: #991b1b; margin-bottom: 20px;
+    }
+
+    .lr-field { margin-bottom: 20px; }
+
+    .lr-label {
+        display: block; font-size: 11px; font-weight: 700;
+        color: #6b7c93; text-transform: uppercase;
+        letter-spacing: 0.6px; margin-bottom: 8px;
+    }
+
+    .lr-input-group {
+        display: flex; align-items: center;
+        background: #f5f7fa; border: 1px solid #dde3ed;
+        border-radius: 10px; overflow: hidden;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .lr-input-group:focus-within {
+        border-color: #1a5fa8;
+        box-shadow: 0 0 0 3px rgba(26,95,168,0.1);
+    }
+
+    .lr-input-icon { padding: 0 14px; color: #a0aec0; font-size: 15px; flex-shrink: 0; }
+
+    .lr-input-group input {
+        flex: 1; border: none; background: transparent;
+        padding: 12px 12px 12px 0;
+        font-size: 14px; color: #0d1b2e;
+        outline: none; font-family: inherit;
+    }
+
+    .lr-input-group input::placeholder { color: #b0bec5; }
+
+    .lr-btn {
+        width: 100%; background-color: #002d5a; color: #ffffff;
+        border: none; border-radius: 10px; padding: 14px;
+        font-size: 14px; font-weight: 700; letter-spacing: 0.3px;
+        cursor: pointer;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        margin-top: 10px;
+        transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .lr-btn:hover { background-color: #1a5fa8; }
+    .lr-btn:active { transform: scale(0.99); }
+
+    .lr-divider {
+        display: flex; align-items: center; gap: 12px; margin: 24px 0;
+    }
+
+    .lr-divider-line { flex: 1; height: 1px; background: #edf0f5; }
+    .lr-divider-text { font-size: 11px; color: #b0bec5; }
+
+    .lr-license {
+        display: flex; align-items: center; justify-content: center; gap: 7px;
+        background: #eef5ff; border-radius: 20px; padding: 8px 18px;
+        font-size: 11px; color: #1a5fa8; font-weight: 600;
+    }
+
+    .lr-back {
+        display: block; text-align: center; margin-top: 18px;
+        font-size: 12px; color: #b0bec5; text-decoration: none;
+        transition: color 0.15s;
+    }
+
+    .lr-back:hover { color: #6b7c93; }
+
+    /* ── Footer debajo del card ── */
+    .footer-login {
+        width: 860px; max-width: 100%;
+        margin: 20px auto 0;
+        padding: 20px 25px;
+        text-align: center;
+        background: #ffffff;
+        border-radius: 14px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+
+    .footer-login h3 { color: #0d1b2e; margin-bottom: 8px; font-size: 15px; }
+    .footer-login p  { color: #6b7c93; font-size: 13px; }
+
+    .badge-licencia {
+        display: inline-flex; align-items: center; gap: 6px;
+        margin: 10px 0; padding: 7px 16px;
+        background: #fbbf24; border-radius: 20px;
+        font-size: 12px; font-weight: 700; color: #000;
+    }
+
+    .texto-footer { font-size: 11px; margin-top: 8px; color: #9ca3af; }
+
+    @media (max-width: 700px) {
+        .login-left { display: none; }
+        .login-wrapper { width: 100%; }
+        .footer-login { width: 100%; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="login-wrapper">
+
+    <!-- ── Panel izquierdo ── -->
+    <div class="login-left">
+        <div class="ll-brand">
+            <div class="ll-logo-box">
+                <img src="{% static 'logo.png' %}" alt="Logo Aquatus Prime">
+            </div>
+            <span class="ll-brand-name">Aquatus <span>Prime</span></span>
+        </div>
+
+        <div class="ll-hero">
+            <div class="ll-badge">
+                <i class="bi bi-circle-fill" style="font-size:7px;"></i>
+                Sistema activo · 2026
+            </div>
+            <div class="ll-title">
+                Gestión profesional<br>de tu <span>carwash</span>
+            </div>
+            <div class="ll-subtitle">
+                Controla servicios, caja, lavadores y reportes desde un solo panel centralizado.
+            </div>
+            <div class="ll-features">
+                <div class="ll-feat"><div class="ll-feat-dot"></div>Panel de caja en tiempo real</div>
+                <div class="ll-feat"><div class="ll-feat-dot"></div>Zona de patio para lavadores</div>
+                <div class="ll-feat"><div class="ll-feat-dot"></div>Reportes y exportación Excel</div>
+                <div class="ll-feat"><div class="ll-feat-dot"></div>Notificaciones vía WhatsApp</div>
+            </div>
+        </div>
+
+        <div class="ll-footer">
+            Aquatus Prime © 2026 · Desarrollado por Monica Sandoval<br>
+            Ingeniería de Sistemas
+        </div>
+    </div>
+
+    <!-- ── Panel derecho ── -->
+    <div class="login-right">
+        <div class="lr-title">Acceso administrativo</div>
+        <div class="lr-subtitle">Ingresa tus credenciales para continuar</div>
+
+        {% if form.errors %}
+        <div class="login-error-box">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            Usuario o contraseña incorrectos. Intenta de nuevo.
+        </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+
+            <div class="lr-field">
+                <label class="lr-label">Usuario</label>
+                <div class="lr-input-group">
+                    <span class="lr-input-icon"><i class="bi bi-person-fill"></i></span>
+                    <input type="text" name="username" placeholder="Nombre de usuario"
+                           required autocomplete="username">
+                </div>
+            </div>
+
+            <div class="lr-field">
+                <label class="lr-label">Contraseña</label>
+                <div class="lr-input-group">
+                    <span class="lr-input-icon"><i class="bi bi-lock-fill"></i></span>
+                    <input type="password" name="password" placeholder="••••••••"
+                           required autocomplete="current-password">
+                </div>
+            </div>
+
+            <button type="submit" class="lr-btn">
+                Entrar al sistema
+                <i class="bi bi-box-arrow-in-right"></i>
+            </button>
+        </form>
+
+        <div class="lr-divider">
+            <div class="lr-divider-line"></div>
+            <span class="lr-divider-text">o</span>
+            <div class="lr-divider-line"></div>
+        </div>
+
+        <div class="lr-license">
+            <i class="bi bi-shield-check-fill"></i>
+            Licencia activa · EQUIPO 00SN40654
+        </div>
+
+        <a href="{% url 'home' %}" class="lr-back">← Volver al inicio sin iniciar sesión</a>
+    </div>
+
+</div>
+
+<!-- ── Footer ── -->
+<div class="footer-login">
+    <h3>Aquatus Prime</h3>
+    <p>Sistema de gestión para lavaderos de autos</p>
+    <div class="badge-licencia">
+        <i class="bi bi-shield-check"></i> LICENCIA ACTIVA: EQUIPO 00SN40654
+    </div>
+    <p class="texto-footer">
+        Este software es propiedad intelectual exclusiva de la desarrolladora.<br>
+        Prohibida su reproducción o distribución no autorizada.
+    </p>
+</div>
+
+{% endblock %}
